@@ -183,7 +183,7 @@ function iniciarForm(){
    est.className='estado err';
    est.textContent='No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos a Servicios@stgconsultoria.com o por WhatsApp.';
   }
-  btn.disabled=false;btn.textContent='Enviar mensaje';
+  btn.disabled=false;btn.textContent=btn.dataset.texto||'Enviar mensaje';
  });
 }
 

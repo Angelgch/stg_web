@@ -1,0 +1,41 @@
+<!-- BORRADOR: validar campos contra el Anexo I del DS 101-2022-PCM, el aviso oficial y el proceso de atención con asesoría legal / Indecopi -->
+<section class="bloque"><div class="wrap politica">
+<h1 class="titulo">Libro de Reclamaciones</h1>
+<p>De acuerdo con el Código de Protección y Defensa del Consumidor (Ley N.° 29571), ponemos a tu disposición nuestro Libro de Reclamaciones virtual.</p>
+<p>Smart Talent Group S.R.L. · RUC: [COMPLETAR] · Domicilio: [COMPLETAR]</p>
+<p><strong>Plazo de atención:</strong> tu reclamo o queja será respondido en un plazo máximo de quince (15) días hábiles, improrrogable.</p>
+
+<div class="card" style="padding:32px;margin-top:24px">
+<form id="form-contacto" novalidate>
+<input type="hidden" name="_subject" value="Libro de Reclamaciones - Nueva hoja de reclamación">
+
+<h2 style="margin-top:0">1. Identificación del consumidor</h2>
+<div class="campo"><label for="nombres">Nombre completo</label><input type="text" name="nombres" id="nombres" autocomplete="name"><small class="error"></small></div>
+<div class="campo"><label for="documento">DNI, CE o RUC</label><input type="text" name="documento" id="documento"><small class="error"></small></div>
+<div class="campo"><label for="domicilio">Domicilio</label><input type="text" name="domicilio" id="domicilio" autocomplete="street-address"><small class="error"></small></div>
+<div class="campo"><label for="telefono">Teléfono</label><input type="tel" name="telefono" id="telefono" autocomplete="tel"><small class="error"></small></div>
+<div class="campo"><label for="email">Correo electrónico</label><input type="email" name="email" id="email" autocomplete="email"><small class="error"></small></div>
+
+<h2>2. Identificación del servicio contratado</h2>
+<div class="campo"><label for="servicio">Servicio contratado (opcional)</label><input type="text" name="servicio" id="servicio"><small class="error"></small></div>
+<div class="campo"><label for="monto">Monto reclamado (opcional)</label><input type="text" name="monto" id="monto"><small class="error"></small></div>
+
+<h2>3. Detalle del reclamo o queja</h2>
+<div class="campo"><label for="tipo">Tipo</label>
+<select name="tipo" id="tipo"><option>Reclamo (disconformidad con el servicio)</option><option>Queja (malestar no relacionado con el servicio)</option></select></div>
+<div class="campo"><label for="mensaje">Detalle</label><textarea name="mensaje" id="mensaje" rows="5"></textarea><small class="error"></small></div>
+<div class="campo"><label for="pedido">Pedido del consumidor</label><textarea name="pedido" id="pedido" rows="3"></textarea><small class="error"></small></div>
+
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
+<p style="margin-top:14px;font-size:.9rem">Usaremos tus datos solo para atender tu reclamo. Más información en nuestra <a href="#privacidad">Política de privacidad</a>.</p>
+<button class="btn" type="submit" data-texto="Enviar hoja de reclamación">Enviar hoja de reclamación</button>
+<p class="estado" role="status" aria-live="polite"></p>
+</form>
+<div class="exito" hidden>
+<i class="fas fa-circle-check" aria-hidden="true"></i>
+<h4>¡Hoja de reclamación enviada!</h4>
+<p>Hemos recibido tu reclamo. Te responderemos en un plazo máximo de quince (15) días hábiles, improrrogable.</p>
+<button class="btn" type="button" id="otro">Registrar otro reclamo</button>
+</div>
+</div>
+</div></section>

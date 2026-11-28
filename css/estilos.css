@@ -60,7 +60,7 @@ ul{list-style:none}
 .cuerpo h5{font-size:1.15rem;font-weight:800;color:var(--n);margin-bottom:2px}
 .cuerpo h6{font-size:.9rem;font-weight:600;color:var(--pd)}
 .cuerpo p{margin-top:12px;color:var(--mute);font-size:.96rem}
-.servicios .tarjeta img{height:230px;object-fit:cover}
+.servicios .tarjeta img{height:280px;object-fit:cover}
 .fund{width:calc(33.333% - 20px);min-width:280px}
 .fund img{height:340px;object-fit:cover;object-position:top}
 
