@@ -25,46 +25,60 @@
                     </li>
                 </ul>
             </div>
+
             <div class="card">
                 <h4>Envíanos un mensaje</h4>
                 <form id="form-contacto" novalidate>
                     <div class="campo">
-                        <label for="nombres">Nombres</label><input type="text" name="nombres" id="nombres"
-                            autocomplete="name" /><small class="error"></small>
+                        <label for="nombres">Nombres y apellidos <span class="req" aria-hidden="true">*</span></label>
+                        <input type="text" name="nombres" id="nombres" maxlength="120" autocomplete="name"
+                            placeholder="Ej. María Pérez" />
+                        <small class="error"></small>
                     </div>
+
                     <div class="campo">
-                        <label for="rsocial">Empresa (opcional)</label><input type="text" name="rsocial" id="rsocial"
-                            autocomplete="organization" /><small class="error"></small>
+                        <label for="rsocial">Empresa (opcional)</label>
+                        <input type="text" name="rsocial" id="rsocial" maxlength="150" autocomplete="organization"
+                            placeholder="Nombre de tu empresa" />
+                        <small class="error"></small>
                     </div>
+
                     <div class="campo">
-                        <label for="telefono">Teléfono</label><input type="tel" name="telefono" id="telefono"
-                            autocomplete="tel" /><small class="error"></small>
+                        <label for="telefono">Teléfono / WhatsApp <span class="req" aria-hidden="true">*</span></label>
+                        <div class="tel">
+                            <span class="tel-pre" aria-hidden="true">+51</span>
+                            <input type="tel" name="telefono" id="telefono" inputmode="numeric" maxlength="9"
+                                autocomplete="tel-national" placeholder="987654321" />
+                        </div>
+                        <small class="error"></small>
                     </div>
+
                     <div class="campo">
-                        <label for="email">Email</label><input type="email" name="email" id="email"
-                            autocomplete="email" /><small class="error"></small>
+                        <label for="email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
+                        <input type="email" name="email" id="email" maxlength="150" autocomplete="email"
+                            placeholder="tucorreo@empresa.com" />
+                        <small class="error"></small>
                     </div>
+
                     <div class="campo">
-                        <label for="mensaje">Mensaje</label><textarea name="mensaje" id="mensaje"
-                            rows="6"></textarea><small class="error"></small>
+                        <label for="mensaje">Mensaje <span class="req" aria-hidden="true">*</span></label>
+                        <textarea name="mensaje" id="mensaje" rows="6" maxlength="3000"
+                            placeholder="Cuéntanos qué necesitas…"></textarea>
+                        <small class="cuenta" id="cuenta">0 / 3000</small>
+                        <small class="error"></small>
                     </div>
+
                     <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display: none" />
+
                     <div class="campo">
                         <label class="check"><input type="checkbox" id="acepto" /><span>Acepto la
-                                <a href="#privacidad">política de privacidad</a></span></label><small
-                            class="error"></small>
+                                <a href="#privacidad">política de privacidad</a></span></label>
+                        <small class="error"></small>
                     </div>
+
                     <button class="btn" type="submit">Enviar mensaje</button>
                     <p class="estado" role="status" aria-live="polite"></p>
                 </form>
-                <div class="exito" hidden>
-                    <i class="fas fa-circle-check" aria-hidden="true"></i>
-                    <h4>¡Mensaje enviado!</h4>
-                    <p>Gracias por escribirnos. Te responderemos lo antes posible.</p>
-                    <button class="btn" type="button" id="otro">
-                        Enviar otro mensaje
-                    </button>
-                </div>
             </div>
         </div>
     </div>

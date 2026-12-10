@@ -228,20 +228,66 @@ function iniciarA11y() {
   pintar();
 }
 
+function mostrarExito(alCerrar) {
+  const m = document.createElement("div");
+  m.className = "modal-envio";
+  m.setAttribute("role", "dialog");
+  m.setAttribute("aria-modal", "true");
+  m.setAttribute("aria-labelledby", "mo-t");
+  m.innerHTML = `<div class="modal-envio-caja">
+    <i class="fas fa-circle-check" aria-hidden="true"></i>
+    <h2 id="mo-t">¡Mensaje enviado con éxito!</h2>
+    <p>Recibimos tu mensaje correctamente. Nuestro equipo te responderá lo antes posible.</p>
+    <button class="btn" type="button">Aceptar</button></div>`;
+  const fondo = ["#navbar", "#contenido", "#footer"].map($).filter(Boolean);
+  fondo.forEach((e) => (e.inert = true));
+  document.body.append(m);
+  document.body.style.overflow = "hidden";
+  const b = m.querySelector("button");
+  const tecla = (e) => { if (e.key === "Escape") cerrar(); };
+  const cerrar = () => {
+    m.remove();
+    document.removeEventListener("keydown", tecla);
+    document.body.style.overflow = "";
+    fondo.forEach((e) => (e.inert = false));
+    alCerrar && alCerrar();
+  };
+  document.addEventListener("keydown", tecla);
+  b.onclick = cerrar;
+  m.addEventListener("click", (e) => { if (e.target === m) cerrar(); });
+  requestAnimationFrame(() => { m.classList.add("ver"); b.focus(); });
+}
+
 /* ---------- formulario de contacto: validación en vivo + envío sin salir de la página ---------- */
 function iniciarForm() {
   const f = $("#form-contacto");
   if (!f) return;
+
   const reglas = {
-    nombres: (v) => v.trim().length >= 3 || "Escribe tu nombre completo.",
+    nombres: (v) =>
+      /^\p{L}[\p{L}\s.'’-]{2,119}$/u.test(v.trim()) ||
+      "Escribe tu nombre completo (solo letras).",
     telefono: (v) =>
-      /^[+()\d\s-]{7,18}$/.test(v.trim()) || "Ingresa un teléfono válido.",
+      /^9\d{8}$/.test(v) || "Ingresa 9 dígitos, empezando con 9.",
     email: (v) =>
-      /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ||
+      (v.trim().length <= 150 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())) ||
       "Ingresa un correo válido.",
     mensaje: (v) =>
       v.trim().length >= 10 || "Cuéntanos un poco más (mínimo 10 caracteres).",
   };
+
+  // Deja solo dígitos (máx. 9). Si pegan "+51 987654321", quita el 51.
+  const soloTel = (v) => {
+    let d = v.replace(/\D/g, "");
+    if (d.length > 9 && d.startsWith("51")) d = d.slice(2);
+    return d.slice(0, 9);
+  };
+
+  const ponerError = (el, msg) => {
+    el.setAttribute("aria-invalid", !!msg);
+    el.closest(".campo").querySelector(".error").textContent = msg;
+  };
+
   const validar = (el) => {
     let msg = "";
     if (el.type === "checkbox") {
@@ -250,11 +296,18 @@ function iniciarForm() {
       const r = reglas[el.name](el.value);
       if (r !== true) msg = r;
     } else return true;
-    el.setAttribute("aria-invalid", !!msg);
-    el.closest(".campo").querySelector(".error").textContent = msg;
+    ponerError(el, msg);
     return !msg;
   };
+
   const campos = [...f.querySelectorAll("input:not([name=_honey]),textarea")];
+  const msgBox = $("#mensaje"),
+    cuenta = $("#cuenta");
+  const contar = () => {
+    cuenta.textContent = msgBox.value.length + " / 3000";
+  };
+  msgBox.addEventListener("input", contar);
+
   campos.forEach((c) => {
     const er = c.closest(".campo").querySelector(".error");
     er.id = "err-" + c.id;
@@ -262,6 +315,10 @@ function iniciarForm() {
     c.setAttribute("aria-describedby", er.id);
     if (reglas[c.name] || c.type === "checkbox")
       c.setAttribute("aria-required", "true");
+    if (c.name === "telefono")
+      c.addEventListener("input", () => {
+        c.value = soloTel(c.value);
+      });
     c.addEventListener("blur", () => {
       c.dataset.t = 1;
       validar(c);
@@ -270,13 +327,10 @@ function iniciarForm() {
       if (c.dataset.t || c.getAttribute("aria-invalid") === "true") validar(c);
     });
   });
-  const ex = $(".exito"),
-    est = f.querySelector(".estado"),
+
+  const est = f.querySelector(".estado"),
     btn = f.querySelector(".btn");
-  $("#otro").onclick = () => {
-    ex.hidden = true;
-    f.hidden = false;
-  };
+
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     let primero = null;
@@ -287,43 +341,63 @@ function iniciarForm() {
       primero.focus();
       return;
     }
+
     btn.disabled = true;
     btn.textContent = "Enviando…";
     est.textContent = "";
     est.className = "estado";
+
     try {
       const datos = Object.fromEntries(new FormData(f));
-      const r = await fetch(
-        "https://formsubmit.co/ajax/f52e2ebf56c330e331559a4c521bb50e",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            ...datos,
-            _captcha: "false",
-            _subject: "Nuevo mensaje desde la web - Smart Talent Group",
-          }),
+      const r = await fetch("api/contacto.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
         },
-      );
-      const j = await r.json();
-      if (!r.ok || String(j.success) === "false") throw new Error("envio");
+        body: JSON.stringify({
+          ...datos,
+          telefono: "+51 " + datos.telefono,
+          acepto: true,
+        }),
+      });
+
+      let j = {};
+      try {
+        j = await r.json();
+      } catch (_) {}
+
+      if (!r.ok || !j.ok) {
+        console.error("contacto.php respondió", r.status, j);
+        if (j.errores) {
+          Object.entries(j.errores).forEach(([n, m]) => {
+            const c = campos.find((x) =>
+              n === "acepto" ? x.type === "checkbox" : x.name === n,
+            );
+            if (c) ponerError(c, m);
+          });
+        }
+        throw new Error(j.mensaje || "envio");
+      }
+
       f.reset();
+      contar();
       campos.forEach((c) => {
         c.removeAttribute("aria-invalid");
         delete c.dataset.t;
       });
       f.querySelectorAll(".error").forEach((x) => (x.textContent = ""));
-      f.hidden = true;
-      ex.hidden = false;
-      ex.setAttribute("tabindex", "-1");
-      ex.focus();
+      est.textContent = "";
+      mostrarExito(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        $("#nombres") && $("#nombres").focus({ preventScroll: true });
+      });
     } catch (err) {
       est.className = "estado err";
       est.textContent =
-        "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos a Servicios@stgconsultoria.com o por WhatsApp.";
+        err.message && err.message !== "envio"
+          ? err.message
+          : "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos a Servicios@stgconsultoria.com o por WhatsApp.";
     }
     btn.disabled = false;
     btn.textContent = btn.dataset.texto || "Enviar mensaje";

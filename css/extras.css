@@ -1017,3 +1017,109 @@ html.a11y-contraste .l2 {
 html.a11y-contraste .l3 {
   color: #4be3d1;
 }
+
+/* ===== CONTÁCTANOS: teléfono con prefijo, contador, mensajes ===== */
+.req {
+  color: var(--t);
+  font-weight: 700;
+}
+
+.tel {
+  display: flex;
+  align-items: stretch;
+}
+.tel-pre {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid #cfd3d9;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: var(--bg);
+  color: var(--n);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tel input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 0 10px 10px 0;
+}
+.tel:focus-within .tel-pre {
+  border-color: var(--p);
+}
+[data-theme="dark"] .tel-pre {
+  border-color: var(--line);
+}
+
+.cuenta {
+  display: block;
+  margin-top: 4px;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--mute);
+}
+
+.cgrid .btn {
+  width: 100%;
+  font-size: 1rem;
+}
+.cgrid .btn:disabled {
+  cursor: wait;
+}
+
+.estado:empty {
+  display: none;
+}
+.estado.err {
+  padding: 12px 14px;
+  border: 1px solid var(--t);
+  border-radius: 10px;
+  background: #fde8ee;
+  color: #b00c39;
+  font-size: 0.92rem;
+}
+[data-theme="dark"] .estado.err {
+  background: #2e101a;
+  color: #ff9db3;
+}
+
+@media (max-width: 560px) {
+  .cgrid .card {
+    padding: 22px;
+  }
+}
+
+/* ===== Modal de envío exitoso ===== */
+.modal-envio {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 10, 12, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.modal-envio.ver { opacity: 1; }
+.modal-envio-caja {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px 30px 30px;
+  text-align: center;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 24px 48px -12px rgba(10, 10, 12, 0.35);
+  transform: translateY(16px) scale(0.96);
+  transition: transform 0.3s;
+}
+.modal-envio.ver .modal-envio-caja { transform: none; }
+.modal-envio-caja i { font-size: 3.4rem; color: var(--p); margin-bottom: 12px; }
+.modal-envio-caja h2 { font-size: 1.4rem; font-weight: 800; color: var(--n); line-height: 1.25; margin-bottom: 8px; }
+.modal-envio-caja p { color: var(--mute); }
+.modal-envio-caja .btn { margin-top: 22px; width: 100%; }
