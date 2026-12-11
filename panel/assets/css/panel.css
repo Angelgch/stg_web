@@ -1,0 +1,61 @@
+/* Estilos propios del panel (se apoya en shared.css + DESIGN.md) */
+
+/* ---- Topbar ---- */
+.topbar-brand { gap: .625rem; color: var(--text-main); }
+.brand-text { font-weight: 800; font-size: .95rem; letter-spacing: -.01em; line-height: 1.1; }
+.brand-text small { display: block; font-size: .65rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--teal-text); }
+a.user-chip { text-decoration: none; }
+@media (max-width: 575.98px) { .brand-text { display: none; } }
+
+/* ---- Sidebar ---- */
+.sb-badge { margin-left: auto; min-width: 1.4rem; padding: 0 .4rem; border-radius: 999px; background: var(--pink); color: #fff; font-size: .7rem; font-weight: 700; line-height: 1.4rem; text-align: center; }
+
+/* ---- Migas ---- */
+.crumbs a { color: var(--text-muted); text-decoration: none; }
+.crumbs a:hover { color: var(--teal-text); }
+
+/* ---- Tabla de mensajes ---- */
+.cell-clip { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
+.row-link { color: inherit; text-decoration: none; }
+.row-btn-wa:hover { background: #25d366; color: #fff; }
+.row-new td:first-child { box-shadow: inset 3px 0 0 var(--pink); }
+.table-hint { margin: 0; padding: .75rem 1rem; font-size: .75rem; color: var(--text-muted); }
+
+/* ---- Detalle de mensaje ---- */
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 1.5rem; align-items: start; }
+.detail-stack { display: flex; flex-direction: column; gap: 1.5rem; }
+.detail-grid .panel { height: auto; }
+.msg-body { white-space: pre-wrap; word-break: break-word; padding: 1rem 1.125rem; border-radius: var(--radius-md); background: var(--bg-soft); line-height: 1.7; }
+.reply-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.btn-stg-wa { background: #25d366; color: #fff; }
+.btn-stg-wa:hover { background: #1da851; color: #fff; }
+.textarea-stg { width: 100%; min-height: 120px; padding: .75rem .875rem; border: 1px solid var(--border-input); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-main); font: inherit; font-size: .875rem; resize: vertical; }
+.textarea-stg:focus { outline: 0; border-color: var(--teal); box-shadow: var(--focus-ring); }
+.danger-zone { border-color: rgba(226, 20, 76, .3); }
+.danger-zone .panel-title { color: var(--pink-text); }
+.privacy-actions { display: flex; flex-direction: column; gap: .75rem; }
+.is-anon { opacity: .7; }
+@media (max-width: 991.98px) { .detail-grid { grid-template-columns: 1fr; } }
+
+/* ---- Login ---- */
+.auth-body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 1.5rem; font-family: var(--font-sans); color: var(--text-main);
+    background: radial-gradient(1200px 500px at 10% -10%, var(--teal-tint), transparent 60%), radial-gradient(900px 500px at 100% 110%, var(--orange-tint), transparent 60%), var(--bg); }
+.auth-card { width: 100%; max-width: 420px; padding: 2.25rem 2rem; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); border-top: 4px solid var(--teal); }
+.auth-logo { display: block; height: 52px; margin: 0 auto 1rem; }
+.auth-title { margin: 0; text-align: center; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
+.auth-sub { margin: .375rem 0 1.5rem; text-align: center; font-size: .875rem; color: var(--text-muted); }
+.auth-card .form-control { height: 44px; }
+.auth-foot { margin: 1.25rem 0 0; text-align: center; font-size: .75rem; color: var(--text-light); }
+.pw-wrap { position: relative; }
+.pw-wrap .form-control { padding-right: 2.75rem; }
+.pw-toggle { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; }
+.pw-toggle:hover { background: var(--bg-soft); }
+
+/* ---- Usuarios / cuenta ---- */
+.inline-form { display: inline; margin: 0; }
+.pw-row { display: flex; gap: .5rem; }
+.pw-row .form-control { flex: 1; }
+.mini-note { font-size: .75rem; color: var(--text-muted); margin: .375rem 0 0; }
+.account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
+.account-grid .panel { height: auto; }
+@media (max-width: 991.98px) { .account-grid { grid-template-columns: 1fr; } }
