@@ -329,24 +329,54 @@ ul {
 }
 
 /* nosotros */
+/* nosotros · cultura */
 .cultura {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 28px;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 56px;
   align-items: center;
 }
-.cultura h5 {
-  font-size: 1.4rem;
+.cultura > img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 24px;
+  box-shadow: 0 16px 36px -6px rgba(10, 10, 12, 0.18);
+}
+.cultura-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.cultura-item {
+  position: relative;
+  padding-left: 22px;
+}
+.cultura-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--p);
+}
+.cultura-item:nth-child(2)::before {
+  background: var(--s);
+}
+.cultura-item h2 {
+  font-size: 1.5rem;
   font-weight: 800;
   color: var(--n);
+  letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
-.cultura p {
+.cultura-item p {
   color: var(--mute);
-  text-align: justify;
-}
-.cultura img {
-  border-radius: var(--r);
+  font-size: 1.02rem;
+  line-height: 1.8;
+  text-align: left;
 }
 
 /* contacto */
