@@ -380,34 +380,42 @@ ul {
 }
 
 /* contacto */
-.cgrid {
+.cbloque {
   display: grid;
-  grid-template-columns: 1fr 1.3fr;
-  gap: 28px;
+  grid-template-columns: 1fr 340px;
+  align-items: center;
+  max-width: 980px;
+  margin: 0 auto;
+  border-radius: 24px;
 }
-.cgrid .card {
-  padding: 32px;
+.cform {
+  padding: 44px;
 }
-.cgrid h4 {
-  font-size: 1.3rem;
+.ctitulo {
+  font-size: 1.6rem;
   font-weight: 800;
   color: var(--n);
+  letter-spacing: -0.015em;
   margin-bottom: 18px;
 }
-.cgrid h6 {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--pd);
-  margin-top: 14px;
+.clogo {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px;
+  border-left: 1px solid var(--line);
+  text-align: center;
 }
-.cgrid h6 i {
-  margin-right: 6px;
+.clogo img {
+  width: min(210px, 100%);
+  height: auto;
 }
-.redes li {
-  margin-top: 10px;
-}
-.redes a:hover {
-  color: var(--pd);
+.clogo p {
+  font-size: 1.15rem;
+  font-weight: 800;
 }
 form label {
   display: block;
@@ -497,7 +505,7 @@ footer a:hover {
 
 @media (max-width: 900px) {
   .quienes,
-  .cgrid,
+  .cbloque,
   .cultura {
     grid-template-columns: 1fr;
   }

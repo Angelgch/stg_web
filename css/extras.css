@@ -41,15 +41,11 @@ textarea {
   border-color: var(--line);
 }
 [data-theme="dark"] .cuerpo h6,
-[data-theme="dark"] .cgrid h6,
 [data-theme="dark"] .menu a:hover,
 [data-theme="dark"] .menu a.on,
 [data-theme="dark"] footer a:hover,
 [data-theme="dark"] footer i,
 [data-theme="dark"] .copy strong,
-[data-theme="dark"] .redes a:hover {
-  color: var(--p);
-}
 [data-theme="dark"] .menu a.cta,
 [data-theme="dark"] .menu a.cta.on {
   color: #fff;
