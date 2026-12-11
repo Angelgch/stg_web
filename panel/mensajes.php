@@ -53,7 +53,7 @@ include __DIR__ . '/inc/header.php';
     <div class="stat-tile"><div class="stat-tile-icon" style="background:var(--bg-soft);color:var(--text-muted)"><i class="fas fa-layer-group"></i></div><div><div class="stat-tile-value"><?= $totalGlobal ?></div><div class="stat-tile-label">Total recibidos</div></div></div>
 </div>
 
-<form class="toolbar" method="get">
+<form class="toolbar" method="get" data-filtro data-q="<?= h($q) ?>" data-estado="<?= h($estado) ?>" data-limpiar="mensajes.php">
     <div class="input-icon">
         <i class="fas fa-magnifying-glass"></i>
         <input class="form-control" type="search" name="q" value="<?= h($q) ?>" placeholder="Buscar por nombre, empresa, correo, teléfono o mensaje…">
@@ -68,8 +68,9 @@ include __DIR__ . '/inc/header.php';
                 <?php endforeach; ?>
             </select>
         </label>
-        <button class="btn-stg btn-stg-primary" type="submit"><i class="fas fa-magnifying-glass"></i> Buscar</button>
-        <?php if ($qs): ?><a class="btn-stg btn-stg-soft" href="mensajes.php">Limpiar</a><?php endif; ?>
+        <button class="btn-stg btn-filtro <?= $qs ? 'btn-stg-soft' : 'btn-stg-primary' ?>" type="<?= $qs ? 'button' : 'submit' ?>" data-accion-filtro data-modo="<?= $qs ? 'limpiar' : 'buscar' ?>">
+            <i class="fas <?= $qs ? 'fa-xmark' : 'fa-magnifying-glass' ?>"></i><span><?= $qs ? 'Limpiar' : 'Buscar' ?></span>
+        </button>
     </div>
 </form>
 

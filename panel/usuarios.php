@@ -101,10 +101,9 @@ include __DIR__ . '/inc/header.php';
                     <td class="is-center"><div class="row-actions">
                         <button class="row-btn" type="button" title="Cambiar contraseña" data-bs-toggle="modal" data-bs-target="#modalClave" data-id="<?= (int)$r['id'] ?>" data-nombre="<?= h($r['nombre']) ?>"><i class="fas fa-key"></i></button>
                         <?php if (!$esYo): ?>
-                        <form class="inline-form" method="post" data-once>
-                            <?= csrf_field() ?><input type="hidden" name="accion" value="toggle"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
-                            <button class="row-btn <?= $r['activo'] ? 'row-btn-danger' : '' ?>" type="submit" title="<?= $r['activo'] ? 'Desactivar' : 'Activar' ?>"><i class="fas <?= $r['activo'] ? 'fa-user-slash' : 'fa-user-check' ?>"></i></button>
-                        </form>
+                        <button class="row-btn <?= $r['activo'] ? 'row-btn-danger' : '' ?>" type="button" title="<?= $r['activo'] ? 'Desactivar' : 'Activar' ?>"
+                            data-bs-toggle="modal" data-bs-target="#modalToggle" data-id="<?= (int)$r['id'] ?>" data-nombre="<?= h($r['nombre']) ?>" data-activo="<?= (int)$r['activo'] ?>">
+                            <i class="fas <?= $r['activo'] ? 'fa-user-slash' : 'fa-user-check' ?>"></i></button>
                         <?php endif; ?>
                     </div></td>
                 </tr>
@@ -112,6 +111,16 @@ include __DIR__ . '/inc/header.php';
             </tbody>
         </table>
     </div>
+</div>
+
+<!-- Modal: confirmar activar / desactivar -->
+<div class="modal fade" id="modalToggle" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" data-once>
+    <?= csrf_field() ?><input type="hidden" name="accion" value="toggle"><input type="hidden" name="id" value="">
+    <div class="modal-header"><h2 class="modal-title js-titulo">¿Estás seguro?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+    <div class="modal-body"><p style="margin:0"><strong class="js-nombre"></strong> <span class="js-resto"></span></p></div>
+    <div class="modal-footer"><button type="button" class="btn-stg btn-stg-outline" data-bs-dismiss="modal">No, cancelar</button><button class="btn-stg js-ok" type="submit">Sí</button></div>
+  </form></div>
 </div>
 
 <!-- Modal: nuevo usuario -->

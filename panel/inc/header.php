@@ -21,6 +21,7 @@ $nav = $nav ?? '';
             if (s && innerWidth >= 992) document.documentElement.dataset.sidebar = s;
         } catch (e) {}
     </script>
+    <link rel="icon" type="image/webp" href="../imagenes/logo1.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -40,8 +41,8 @@ $nav = $nav ?? '';
         </a>
     </div>
     <div class="topbar-right">
-        <button class="theme-pill" id="btnTema" type="button" aria-label="Cambiar tema">
-            <i class="fas fa-moon"></i><span>Tema</span>
+        <button class="theme-pill" id="btnTema" type="button" aria-label="Cambiar entre tema claro y oscuro" title="Cambiar tema">
+            <i class="fas fa-moon"></i>
         </button>
         <a class="user-chip" href="cuenta.php" title="Mi cuenta">
             <span class="avatar"><?= h(iniciales($u['nombre'])) ?></span>
