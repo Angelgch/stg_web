@@ -328,7 +328,6 @@ ul {
   object-fit: contain;
 }
 
-/* nosotros */
 /* nosotros · cultura */
 .cultura {
   display: grid;
@@ -380,43 +379,98 @@ ul {
 }
 
 /* contacto */
+.contacto-pag {
+  --ancho-form: 820px; /* ← CAMBIA ESTE NÚMERO: 600 compacto · 820 medio · 960 ancho */
+}
+.cintro {
+  text-align: center;
+  max-width: 560px;
+  margin: -20px auto 40px;
+  color: var(--mute);
+}
 .cbloque {
-  display: grid;
-  grid-template-columns: 1fr 340px;
-  align-items: center;
-  max-width: 980px;
+  position: relative;
+  width: 100%;
+  max-width: var(--ancho-form);
   margin: 0 auto;
   border-radius: 24px;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 48px -16px rgba(10, 10, 12, 0.16);
+  overflow: hidden;
+  background: var(--surface, #fff);
+}
+/* barra tricolor superior */
+.cbloque::before {
+  content: "";
+  display: block;
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--t) 33%,
+    var(--s) 33% 66%,
+    var(--p) 66%
+  );
 }
 .cform {
-  padding: 44px;
+  position: relative;
+  z-index: 1;
+  padding: 40px 56px 48px;
 }
-.ctitulo {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: var(--n);
-  letter-spacing: -0.015em;
-  margin-bottom: 18px;
-}
-.clogo {
-  align-self: stretch;
+.cmarca-top {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 32px;
-  border-left: 1px solid var(--line);
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.cmarca-top img {
+  height: 64px;
+  width: auto;
+}
+.ctitulo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--n);
+  letter-spacing: -0.015em;
   text-align: center;
 }
-.clogo img {
-  width: min(210px, 100%);
-  height: auto;
+.cnota {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 0.86rem;
+  color: var(--mute);
 }
-.clogo p {
-  font-size: 1.15rem;
-  font-weight: 800;
+.cnota i {
+  color: var(--s);
 }
+.bandera {
+  width: 20px;
+  height: 14px;
+  margin-right: 8px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #d91023 33.3%,
+    #fff 33.3% 66.6%,
+    #d91023 66.6%
+  );
+  box-shadow: 0 0 0 1px rgba(10, 10, 12, 0.12);
+}
+.cform .campo:nth-of-type(odd) label {
+  border-left: 3px solid var(--p);
+  padding-left: 8px;
+}
+.cform .campo:nth-of-type(even) label {
+  border-left: 3px solid var(--s);
+  padding-left: 8px;
+}
+
+/* formularios (base) */
 form label {
   display: block;
   font-weight: 600;
@@ -455,6 +509,9 @@ textarea {
 }
 .btn:hover {
   background: var(--n);
+}
+.btn i {
+  margin-right: 8px;
 }
 
 /* footer */
@@ -501,37 +558,6 @@ footer a:hover {
 }
 .copy strong {
   color: var(--pd);
-}
-
-@media (max-width: 900px) {
-  .quienes,
-  .cbloque,
-  .cultura {
-    grid-template-columns: 1fr;
-  }
-  .fgrid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .tarjeta.dos {
-    width: 100%;
-  }
-}
-@media (max-width: 760px) {
-  .fgrid {
-    grid-template-columns: 1fr;
-  }
-  .logos {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .brand {
-    font-size: 1.05rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
 }
 
 /* item destacado del navbar + página de plataforma */
@@ -602,6 +628,12 @@ a.btn {
   max-width: 70%;
   max-height: 260px;
 }
+
+main {
+  min-height: 60vh;
+}
+
+/* ===== RESPONSIVE ===== */
 @media (max-width: 1000px) {
   .burger {
     display: block;
@@ -626,11 +658,40 @@ a.btn {
   }
 }
 @media (max-width: 900px) {
+  .quienes,
+  .cultura,
   .plat {
     grid-template-columns: 1fr;
   }
+  .cultura > img {
+    aspect-ratio: 16 / 10;
+  }
+  .fgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tarjeta.dos {
+    width: 100%;
+  }
 }
-
-main {
-  min-height: 60vh;
+@media (max-width: 760px) {
+  .fgrid {
+    grid-template-columns: 1fr;
+  }
+  .logos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .brand {
+    font-size: 1.05rem;
+  }
+}
+@media (max-width: 700px) {
+  .cform {
+    padding: 28px 20px 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

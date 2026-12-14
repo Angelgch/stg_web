@@ -45,7 +45,9 @@ textarea {
 [data-theme="dark"] .menu a.on,
 [data-theme="dark"] footer a:hover,
 [data-theme="dark"] footer i,
-[data-theme="dark"] .copy strong,
+[data-theme="dark"] .copy strong {
+  color: var(--p);
+}
 [data-theme="dark"] .menu a.cta,
 [data-theme="dark"] .menu a.cta.on {
   color: #fff;
@@ -214,7 +216,6 @@ textarea {
   --tx: 48px;
   --ty: 0;
 }
-.cultura > div:first-child,
 .plat > div:first-child {
   --tx: -40px;
   --ty: 0;
@@ -224,8 +225,9 @@ textarea {
   --ty: 0;
 }
 .cultura > img {
-  --s: 0.9;
+  --tx: -48px;
   --ty: 0;
+  --s: 0.9;
 }
 .plat > .panel {
   --tx: 40px;
@@ -1056,11 +1058,11 @@ html.a11y-contraste .l3 {
   color: var(--mute);
 }
 
-.cgrid .btn {
+.cbloque .btn {
   width: 100%;
   font-size: 1rem;
 }
-.cgrid .btn:disabled {
+.cbloque .btn:disabled {
   cursor: wait;
 }
 
@@ -1080,10 +1082,8 @@ html.a11y-contraste .l3 {
   color: #ff9db3;
 }
 
-@media (max-width: 560px) {
-  .cgrid .card {
-    padding: 22px;
-  }
+[data-theme="dark"] .cbloque {
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.6);
 }
 
 /* ===== Modal de envío exitoso ===== */

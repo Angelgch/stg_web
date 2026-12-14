@@ -1,9 +1,17 @@
-<h1 class="sr-only">Contáctanos</h1>
-<section class="bloque">
+<section class="bloque contacto-pag">
     <div class="wrap">
+        <h1 class="titulo">Contáctanos</h1>
+        <p class="intro cintro">
+            ¿Buscas talento o quieres trabajar con nosotros? Déjanos tus datos y nos pondremos en contacto contigo.
+        </p>
+
         <div class="card cbloque">
             <div class="cform">
-                <h2 class="ctitulo">Envíanos un mensaje</h2>
+                <div class="cmarca-top">
+                    <img src="imagenes/logo1.webp" alt="" aria-hidden="true" />
+                    <h2 class="ctitulo">Envíanos un mensaje</h2>
+                </div>
+
                 <form id="form-contacto" novalidate>
                     <div class="campo">
                         <label for="nombres">Nombres y apellidos <span class="req" aria-hidden="true">*</span></label>
@@ -22,7 +30,7 @@
                     <div class="campo">
                         <label for="telefono">Teléfono / WhatsApp <span class="req" aria-hidden="true">*</span></label>
                         <div class="tel">
-                            <span class="tel-pre" aria-hidden="true">+51</span>
+                            <span class="tel-pre" aria-hidden="true"><span class="bandera"></span>+51</span>
                             <input type="tel" name="telefono" id="telefono" inputmode="numeric" maxlength="9"
                                 autocomplete="tel-national" placeholder="987654321" />
                         </div>
@@ -52,14 +60,12 @@
                         <small class="error"></small>
                     </div>
 
-                    <button class="btn" type="submit">Enviar mensaje</button>
+                    <button class="btn" type="submit"><i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar
+                        mensaje</button>
                     <p class="estado" role="status" aria-live="polite"></p>
+                    <p class="cnota"><i class="far fa-clock" aria-hidden="true"></i> Nos contactaremos contigo en el
+                        menor tiempo posible.</p>
                 </form>
-            </div>
-
-            <div class="clogo" aria-hidden="true">
-                <img src="imagenes/logo1.webp" alt="" />
-                <p><span class="l1">Smart</span> <span class="l2">Talent</span> <span class="l3">Group</span></p>
             </div>
         </div>
     </div>

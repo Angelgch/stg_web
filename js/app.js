@@ -102,7 +102,7 @@ function marquee() {
 function animar() {
   obs?.disconnect();
   const els = document.querySelectorAll(
-    ".titulo,.quienes>*,.razon,.tarjeta,.cultura>*,.cgrid>.card,.plat>*,.faq-item,.paso,.tcar,.marquee",
+    ".titulo,.quienes>*,.razon,.tarjeta,.cultura>*,.cbloque,.plat>*,.faq-item,.paso,.tcar,.marquee",
   );
   obs = new IntersectionObserver(
     (es) =>
@@ -329,7 +329,8 @@ function iniciarForm() {
   });
 
   const est = f.querySelector(".estado"),
-    btn = f.querySelector(".btn");
+    btn = f.querySelector(".btn"),
+    btnHTML = btn.innerHTML;
 
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -400,7 +401,7 @@ function iniciarForm() {
           : "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos a Servicios@stgconsultoria.com o por WhatsApp.";
     }
     btn.disabled = false;
-    btn.textContent = btn.dataset.texto || "Enviar mensaje";
+    btn.innerHTML = btnHTML;
   });
 }
 
