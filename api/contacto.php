@@ -42,23 +42,19 @@ if (!is_array($d)) responder(400, ['ok' => false, 'mensaje' => 'Solicitud invál
 if (!empty($d['_honey'])) responder(200, ['ok' => true]);
 
 // --- Validación en el servidor ---
-$nombres = limpiar($d['nombres'] ?? '', 120);
-$empresa = limpiar($d['rsocial'] ?? '', 150);
-$email   = mb_strtolower(limpiar($d['email'] ?? '', 150));
-$mensaje = limpiar($d['mensaje'] ?? '', 3000);
-$acepto  = ($d['acepto'] ?? false) === true;
-
-// Teléfono: acepta "987654321" o "+51 987654321"; se guarda como "+51 987654321"
-$tel = preg_replace('/\D/', '', (string)($d['telefono'] ?? ''));
-if (strlen($tel) === 11 && substr($tel, 0, 2) === '51') $tel = substr($tel, 2);
-$telefono = '+51 ' . $tel;
+$nombres  = limpiar($d['nombres']  ?? '', 120);
+$empresa  = limpiar($d['rsocial']  ?? '', 150);
+$telefono = limpiar($d['telefono'] ?? '', 20);
+$email    = mb_strtolower(limpiar($d['email'] ?? '', 150));
+$mensaje  = limpiar($d['mensaje']  ?? '', 3000);
+$acepto   = ($d['acepto'] ?? false) === true;
 
 $err = [];
-if (!preg_match('/^\p{L}[\p{L}\s.\'’-]{2,119}$/u', $nombres)) $err['nombres']  = 'Escribe tu nombre completo (solo letras).';
-if (!preg_match('/^9\d{8}$/', $tel))                           $err['telefono'] = 'Ingresa 9 dígitos, empezando con 9.';
-if (!filter_var($email, FILTER_VALIDATE_EMAIL))                $err['email']    = 'Ingresa un correo válido.';
-if (mb_strlen($mensaje) < 10)                                  $err['mensaje']  = 'Cuéntanos un poco más (mínimo 10 caracteres).';
-if (!$acepto)                                                  $err['acepto']   = 'Debes aceptar la política de privacidad.';
+if (mb_strlen($nombres) < 3)                              $err['nombres']  = 'Escribe tu nombre completo.';
+if (!preg_match('/^[+()\d\s-]{7,18}$/', $telefono))       $err['telefono'] = 'Ingresa un teléfono válido.';
+if (!filter_var($email, FILTER_VALIDATE_EMAIL))           $err['email']    = 'Ingresa un correo válido.';
+if (mb_strlen($mensaje) < 10)                             $err['mensaje']  = 'Cuéntanos un poco más (mínimo 10 caracteres).';
+if (!$acepto)                                             $err['acepto']   = 'Debes aceptar la política de privacidad.';
 if ($err) responder(422, ['ok' => false, 'mensaje' => 'Revisa los datos del formulario.', 'errores' => $err]);
 
 try {
