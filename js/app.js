@@ -304,7 +304,7 @@ function iniciarForm() {
   const msgBox = $("#mensaje"),
     cuenta = $("#cuenta");
   const contar = () => {
-    cuenta.textContent = msgBox.value.length + " / 3000";
+    cuenta.textContent = msgBox.value.length + " / 1000";
   };
   msgBox.addEventListener("input", contar);
 

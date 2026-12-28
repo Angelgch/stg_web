@@ -46,7 +46,7 @@ $nombres  = limpiar($d['nombres']  ?? '', 120);
 $empresa  = limpiar($d['rsocial']  ?? '', 150);
 $telefono = limpiar($d['telefono'] ?? '', 20);
 $email    = mb_strtolower(limpiar($d['email'] ?? '', 150));
-$mensaje  = limpiar($d['mensaje']  ?? '', 3000);
+$mensaje  = limpiar($d['mensaje']  ?? '', 1000);
 $acepto   = ($d['acepto'] ?? false) === true;
 
 $err = [];
