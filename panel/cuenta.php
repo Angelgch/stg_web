@@ -30,6 +30,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             audit((int)$u['id'], 'cuenta.password');
             flash('ok', 'Contraseña actualizada.');
         }
+    } elseif ($accion === 'eliminar_cuenta') {
+        $pass = (string)($_POST['password'] ?? '');
+        $stHash = $pdo->prepare("SELECT password_hash FROM usuarios WHERE id = ?");
+        $stHash->execute([(int)$u['id']]);
+        if (!password_verify($pass, (string)$stHash->fetchColumn())) {
+            flash('error', 'Contraseña incorrecta. No se eliminó tu cuenta.');
+        } elseif ($u['rol'] === 'superadmin' && (int)$pdo->query("SELECT COUNT(*) FROM usuarios WHERE rol='superadmin' AND activo=1")->fetchColumn() <= 1) {
+            flash('error', 'No puedes eliminar tu cuenta porque eres el último Superadministrador activo.');
+        } else {
+            audit((int)$u['id'], 'cuenta.eliminada', $u['email']);
+            $pdo->prepare("DELETE FROM usuarios WHERE id = ?")->execute([(int)$u['id']]);
+            session_unset();
+            session_destroy();
+            redirect('login.php');
+        }
     }
     redirect('cuenta.php');
 }
@@ -65,5 +80,28 @@ include __DIR__ . '/inc/header.php';
         <div class="field"><label class="field-label" for="confirmar">Repetir nueva contraseña</label><input class="form-control" type="password" id="confirmar" name="confirmar" required minlength="10" autocomplete="new-password"></div>
         <button class="btn-stg btn-stg-primary" type="submit"><i class="fas fa-key"></i> Cambiar contraseña</button>
     </form>
+</div>
+
+<section class="panel danger-zone" style="margin-top:1.5rem">
+    <div class="panel-head">
+        <h2 class="panel-title">Eliminar mi cuenta</h2>
+        <p class="panel-sub">Esta acción elimina tu acceso al panel de forma permanente. Los mensajes que atendiste conservarán su historial.</p>
+    </div>
+    <button class="btn-stg btn-stg-danger" type="button" data-bs-toggle="modal" data-bs-target="#modalEliminarCuenta"><i class="fas fa-trash"></i> Eliminar mi cuenta</button>
+</section>
+
+<div class="modal fade" id="modalEliminarCuenta" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" data-once autocomplete="off">
+    <?= csrf_field() ?><input type="hidden" name="accion" value="eliminar_cuenta">
+    <div class="modal-header"><h2 class="modal-title">¿Eliminar tu cuenta?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+    <div class="modal-body">
+        <p style="margin:0 0 1rem">Se eliminará tu usuario de forma permanente. <strong>No se puede deshacer.</strong></p>
+        <div class="field" style="margin:0">
+            <label class="field-label" for="passDelCuenta">Confirma tu contraseña actual</label>
+            <input class="form-control" id="passDelCuenta" name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
+        </div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn-stg btn-stg-outline" data-bs-dismiss="modal">Cancelar</button><button class="btn-stg btn-stg-danger" type="submit">Sí, eliminar mi cuenta</button></div>
+  </form></div>
 </div>
 <?php include __DIR__ . '/inc/footer.php'; ?>

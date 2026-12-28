@@ -17,7 +17,7 @@ session_name('stg_panel');
 session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
-const ESTADOS = ['nuevo', 'en_proceso', 'respondido', 'archivado'];
+const ESTADOS = ['nuevo', 'en_proceso', 'respondido'];
 const SESION_MAX_INACTIVO = 3600; // 1 hora
 
 /* ---------- utilidades ---------- */
@@ -117,7 +117,7 @@ function estado_info(string $e): array
         'nuevo'      => ['Nuevo',      'pill-pink',    'fa-circle-exclamation'],
         'en_proceso' => ['En proceso', 'pill-orange',  'fa-spinner'],
         'respondido' => ['Respondido', 'pill-teal',    'fa-circle-check'],
-        default      => ['Archivado',  'pill-neutral', 'fa-box-archive'],
+        default      => ['Desconocido','pill-neutral', 'fa-circle-question'],
     };
 }
 

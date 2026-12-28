@@ -32,7 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $st = $pdo->prepare("SELECT * FROM usuarios WHERE id = ?"); $st->execute([$id]);
         $t = $st->fetch();
         if (!$t) flash('error', 'Usuario no encontrado.');
-        elseif ($id === (int)$yo['id']) flash('error', 'No puedes desactivar tu propia cuenta.');
+        elseif ($id === (int)$yo['id']) flash('error', 'No puedes desactivar tu propia cuenta desde aquí.');
+        elseif ($t['rol'] === 'superadmin') flash('error', 'No se puede desactivar ni modificar a un Superadministrador.');
         else {
             $nuevo = $t['activo'] ? 0 : 1;
             if (!$nuevo && $t['rol'] === 'superadmin') {
@@ -47,15 +48,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($accion === 'password') {
         $id = (int)($_POST['id'] ?? 0);
         $pass = (string)($_POST['password'] ?? '');
-        $st = $pdo->prepare("SELECT email FROM usuarios WHERE id = ?"); $st->execute([$id]);
-        $email = $st->fetchColumn();
-        if (!$email) flash('error', 'Usuario no encontrado.');
+        $st = $pdo->prepare("SELECT email, rol FROM usuarios WHERE id = ?"); $st->execute([$id]);
+        $t = $st->fetch();
+        if (!$t) flash('error', 'Usuario no encontrado.');
+        elseif ($id === (int)$yo['id']) flash('error', 'No puedes cambiar tu propia contraseña desde aquí. Usa "Mi cuenta".');
+        elseif ($t['rol'] === 'superadmin') flash('error', 'No se puede cambiar la contraseña de un Superadministrador.');
         elseif (mb_strlen($pass) < 10) flash('error', 'La contraseña necesita al menos 10 caracteres.');
         else {
             $pdo->prepare("UPDATE usuarios SET password_hash = ?, intentos_fallidos = 0, bloqueado_hasta = NULL WHERE id = ?")
                 ->execute([password_hash($pass, PASSWORD_DEFAULT), $id]);
-            audit((int)$yo['id'], 'usuario.password', $email);
-            flash('ok', "Contraseña de $email actualizada.");
+            audit((int)$yo['id'], 'usuario.password', $t['email']);
+            flash('ok', "Contraseña de {$t['email']} actualizada.");
         }
     }
     redirect('usuarios.php');
@@ -99,11 +102,15 @@ include __DIR__ . '/inc/header.php';
                     </td>
                     <td class="cell-muted tabular"><?= fecha($r['ultimo_ingreso']) ?></td>
                     <td class="is-center"><div class="row-actions">
+                        <?php if (!$esYo && $r['rol'] !== 'superadmin'): ?>
                         <button class="row-btn" type="button" title="Cambiar contraseña" data-bs-toggle="modal" data-bs-target="#modalClave" data-id="<?= (int)$r['id'] ?>" data-nombre="<?= h($r['nombre']) ?>"><i class="fas fa-key"></i></button>
-                        <?php if (!$esYo): ?>
                         <button class="row-btn <?= $r['activo'] ? 'row-btn-danger' : '' ?>" type="button" title="<?= $r['activo'] ? 'Desactivar' : 'Activar' ?>"
                             data-bs-toggle="modal" data-bs-target="#modalToggle" data-id="<?= (int)$r['id'] ?>" data-nombre="<?= h($r['nombre']) ?>" data-activo="<?= (int)$r['activo'] ?>">
                             <i class="fas <?= $r['activo'] ? 'fa-user-slash' : 'fa-user-check' ?>"></i></button>
+                        <?php elseif ($esYo): ?>
+                        <a class="btn-stg btn-stg-outline" href="cuenta.php" style="padding:.25rem .6rem;font-size:.8rem">Mi cuenta</a>
+                        <?php else: ?>
+                        <span class="cell-muted" style="font-size:.8rem">Protegido</span>
                         <?php endif; ?>
                     </div></td>
                 </tr>

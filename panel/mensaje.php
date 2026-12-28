@@ -29,15 +29,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('ok', 'Cambios guardados.');
 
     } elseif ($accion === 'anonimizar') {
+        $pass = (string)($_POST['password'] ?? '');
+        $stPass = $pdo->prepare("SELECT password_hash FROM usuarios WHERE id = ?");
+        $stPass->execute([(int)$u['id']]);
+        $hash = (string)$stPass->fetchColumn();
+        if (!password_verify($pass, $hash)) {
+            flash('error', 'Contraseña incorrecta. No se anonimizó el mensaje.');
+            redirect("mensaje.php?id=$id");
+        }
         $pdo->prepare("UPDATE mensajes SET nombres = 'Persona anonimizada', empresa = NULL, telefono = '—',
                 email = CONCAT('anonimizado-', id, '@anonimo.invalid'),
                 mensaje = '[Contenido eliminado a solicitud del titular]', nota_interna = NULL,
-                ip = NULL, user_agent = NULL, estado = 'archivado', anonimizado_at = NOW()
+                ip = NULL, user_agent = NULL, estado = 'respondido', anonimizado_at = NOW()
             WHERE id = ?")->execute([$id]);
         audit((int)$u['id'], 'mensaje.anonimizado', "#$id");
         flash('ok', 'Los datos personales fueron anonimizados.');
 
     } elseif ($accion === 'eliminar') {
+        $pass = (string)($_POST['password'] ?? '');
+        $stPass = $pdo->prepare("SELECT password_hash FROM usuarios WHERE id = ?");
+        $stPass->execute([(int)$u['id']]);
+        $hash = (string)$stPass->fetchColumn();
+        if (!password_verify($pass, $hash)) {
+            flash('error', 'Contraseña incorrecta. No se eliminó el mensaje.');
+            redirect("mensaje.php?id=$id");
+        }
         $pdo->prepare("DELETE FROM mensajes WHERE id = ?")->execute([$id]);
         audit((int)$u['id'], 'mensaje.eliminado', "#$id");
         flash('ok', 'Mensaje eliminado.');
@@ -74,7 +90,25 @@ include __DIR__ . '/inc/header.php';
     <div class="detail-stack">
         <section class="panel accent-teal">
             <div class="panel-head"><h2 class="panel-title">Mensaje</h2></div>
-            <div class="msg-body"><?= h($m['mensaje']) ?></div>
+            <?php
+            $msgTexto = (string)$m['mensaje'];
+            $msgLargo = mb_strlen($msgTexto) > 250;
+            $msgCorto = $msgLargo ? mb_substr($msgTexto, 0, 250) . '…' : $msgTexto;
+            ?>
+            <div class="msg-body" id="msgBody" data-full="<?= h($msgTexto) ?>" data-short="<?= h($msgCorto) ?>"><?= h($msgLargo ? $msgCorto : $msgTexto) ?></div>
+            <?php if ($msgLargo): ?>
+                <button type="button" class="btn-stg btn-stg-outline" id="btnVerMasMsg" style="margin-top:.75rem;padding:.35rem .75rem;font-size:.85rem">Ver más</button>
+                <script>
+                (function(){
+                    var b = document.getElementById('btnVerMasMsg'), d = document.getElementById('msgBody'), exp = false;
+                    b.addEventListener('click', function(){
+                        exp = !exp;
+                        d.textContent = exp ? d.dataset.full : d.dataset.short;
+                        b.textContent = exp ? 'Ver menos' : 'Ver más';
+                    });
+                })();
+                </script>
+            <?php endif; ?>
         </section>
 
         <section class="panel">
@@ -84,7 +118,7 @@ include __DIR__ . '/inc/header.php';
                 <li><span class="info-list-label">Teléfono</span><span class="info-list-value tabular"><?= h($m['telefono']) ?></span></li>
                 <li><span class="info-list-label">Empresa</span><span class="info-list-value"><?= h($m['empresa'] ?: '—') ?></span></li>
                 <li><span class="info-list-label">Consentimiento</span><span class="info-list-value"><?= fecha($m['consentimiento_at']) ?> · política <?= h($m['consentimiento_version']) ?></span></li>
-                <li><span class="info-list-label">Atendido por</span><span class="info-list-value"><?= h($m['atendido_nombre'] ?: '—') ?></span></li>
+                <li><span class="info-list-label">Atendido por</span><span class="info-list-value"><?= h($m['atendido_nombre'] ?: ($m['estado'] !== 'nuevo' ? 'Usuario eliminado' : '—')) ?></span></li>
                 <?php if ($anon): ?><li><span class="info-list-label">Anonimizado</span><span class="info-list-value"><?= fecha($m['anonimizado_at']) ?></span></li><?php endif; ?>
             </ul>
         </section>
@@ -111,7 +145,7 @@ include __DIR__ . '/inc/header.php';
 
             <div class="option-grid" style="margin-bottom:1.25rem">
                 <?php foreach (ESTADOS as $e): [$l, , $ic] = estado_info($e); ?>
-                    <label class="option-card">
+                    <label class="option-card"<?= $e === 'respondido' ? ' style="grid-column:1 / -1"' : '' ?>>
                         <input type="radio" name="estado" value="<?= $e ?>" <?= $m['estado'] === $e ? 'checked' : '' ?>>
                         <i class="fas <?= $ic ?>"></i><span><?= h($l) ?></span>
                     </label>
@@ -143,7 +177,13 @@ include __DIR__ . '/inc/header.php';
   <div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" data-once>
     <?= csrf_field() ?><input type="hidden" name="accion" value="anonimizar">
     <div class="modal-header"><h2 class="modal-title">¿Anonimizar este mensaje?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-    <div class="modal-body"><p style="margin:0">Se borrarán nombre, empresa, correo, teléfono, IP y el texto del mensaje. Queda solo el registro estadístico. <strong>No se puede deshacer.</strong></p></div>
+    <div class="modal-body">
+        <p style="margin:0 0 1rem">Se borrarán nombre, empresa, correo, teléfono, IP y el texto del mensaje. Queda solo el registro estadístico. <strong>No se puede deshacer.</strong></p>
+        <div class="field" style="margin:0">
+            <label class="field-label" for="passAnon">Confirma tu contraseña actual</label>
+            <input class="input-stg" id="passAnon" name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
+        </div>
+    </div>
     <div class="modal-footer"><button type="button" class="btn-stg btn-stg-outline" data-bs-dismiss="modal">Cancelar</button><button class="btn-stg btn-stg-danger" type="submit">Sí, anonimizar</button></div>
   </form></div>
 </div>
@@ -153,7 +193,13 @@ include __DIR__ . '/inc/header.php';
   <div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" data-once>
     <?= csrf_field() ?><input type="hidden" name="accion" value="eliminar">
     <div class="modal-header"><h2 class="modal-title">¿Eliminar este mensaje?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-    <div class="modal-body"><p style="margin:0">El mensaje se borra por completo de la base de datos. <strong>No se puede deshacer.</strong></p></div>
+    <div class="modal-body">
+        <p style="margin:0 0 1rem">El mensaje se borra por completo de la base de datos. <strong>No se puede deshacer.</strong></p>
+        <div class="field" style="margin:0">
+            <label class="field-label" for="passDel">Confirma tu contraseña actual</label>
+            <input class="input-stg" id="passDel" name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
+        </div>
+    </div>
     <div class="modal-footer"><button type="button" class="btn-stg btn-stg-outline" data-bs-dismiss="modal">Cancelar</button><button class="btn-stg btn-stg-danger" type="submit">Sí, eliminar</button></div>
   </form></div>
 </div>
