@@ -66,3 +66,37 @@ a.user-chip { text-decoration: none; }
 
 /* ---- Botón Buscar/Limpiar: ancho fijo para que la barra no se mueva ---- */
 .btn-filtro { min-width: 8.5rem; }
+
+/* --- Skeleton Screen & Spinner --- */
+@keyframes stg-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+.stg-skeleton {
+    background: linear-gradient(90deg, rgba(148,163,184,.16) 25%, rgba(148,163,184,.32) 50%, rgba(148,163,184,.16) 75%);
+    background-size: 200% 100%;
+    animation: stg-shimmer 1.3s infinite linear;
+    border-radius: 8px;
+}
+.stg-spinner {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: stg-spin .65s linear infinite;
+    vertical-align: -0.125em;
+}
+@keyframes stg-spin { to { transform: rotate(360deg); } }
+.stg-login-skeleton {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg, #f8fafc);
+    padding: 2rem;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+.stg-login-skeleton.is-active { display: flex; }

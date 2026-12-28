@@ -413,6 +413,12 @@ async function cargarPagina(primera) {
   if (!primera) {
     main.classList.add("fuera");
     await esperar(220);
+    main.innerHTML = `<section class="bloque"><div class="wrap" style="display:grid;gap:1rem">
+      <div class="stg-skeleton" style="height:36px;width:45%"></div>
+      <div class="stg-skeleton" style="height:18px;width:75%"></div>
+      <div class="stg-skeleton" style="height:180px;width:100%"></div>
+    </div></section>`;
+    main.classList.remove("fuera");
   }
   let html;
   try {

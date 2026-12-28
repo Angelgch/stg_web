@@ -101,9 +101,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <button class="pw-toggle" type="button" aria-label="Mostrar u ocultar contraseña" onclick="var i=document.getElementById('password');i.type=i.type==='password'?'text':'password'"><i class="fas fa-eye"></i></button>
             </div>
         </div>
-        <button class="btn-stg btn-stg-primary btn-stg-block" type="submit"><i class="fas fa-right-to-bracket"></i> Ingresar</button>
+        <button class="btn-stg btn-stg-primary btn-stg-block" type="submit" id="btnLogin"><i class="fas fa-right-to-bracket"></i> Ingresar</button>
     </form>
     <p class="auth-foot">Acceso restringido · Smart Talent Group</p>
 </main>
+<div class="stg-login-skeleton" id="loginSkeleton" aria-hidden="true">
+    <div style="display:flex;align-items:center;gap:1rem">
+        <span class="stg-spinner" style="width:24px;height:24px;color:#0d9488"></span>
+        <div class="stg-skeleton" style="height:28px;width:220px"></div>
+    </div>
+    <div class="stg-skeleton" style="height:72px;width:100%"></div>
+    <div class="stg-skeleton" style="height:260px;width:100%"></div>
+</div>
+<script>
+document.querySelector('form').addEventListener('submit', function () {
+    var btn = document.getElementById('btnLogin');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="stg-spinner"></span> Ingresando...';
+    }
+    var sk = document.getElementById('loginSkeleton');
+    if (sk) sk.classList.add('is-active');
+});
+</script>
 </body>
 </html>
