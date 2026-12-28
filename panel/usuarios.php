@@ -48,11 +48,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($accion === 'password') {
         $id = (int)($_POST['id'] ?? 0);
         $pass = (string)($_POST['password'] ?? '');
+        $passActual = (string)($_POST['password_actual'] ?? '');
         $st = $pdo->prepare("SELECT email, rol FROM usuarios WHERE id = ?"); $st->execute([$id]);
         $t = $st->fetch();
+        $stYo = $pdo->prepare("SELECT password_hash FROM usuarios WHERE id = ?"); $stYo->execute([(int)$yo['id']]);
+        $hashYo = (string)$stYo->fetchColumn();
         if (!$t) flash('error', 'Usuario no encontrado.');
         elseif ($id === (int)$yo['id']) flash('error', 'No puedes cambiar tu propia contraseña desde aquí. Usa "Mi cuenta".');
-        elseif ($t['rol'] === 'superadmin') flash('error', 'No se puede cambiar la contraseña de un Superadministrador.');
+        elseif (!password_verify($passActual, $hashYo)) flash('error', 'Tu contraseña actual es incorrecta.');
         elseif (mb_strlen($pass) < 10) flash('error', 'La contraseña necesita al menos 10 caracteres.');
         else {
             $pdo->prepare("UPDATE usuarios SET password_hash = ?, intentos_fallidos = 0, bloqueado_hasta = NULL WHERE id = ?")
@@ -102,15 +105,15 @@ include __DIR__ . '/inc/header.php';
                     </td>
                     <td class="cell-muted tabular"><?= fecha($r['ultimo_ingreso']) ?></td>
                     <td class="is-center"><div class="row-actions">
-                        <?php if (!$esYo && $r['rol'] !== 'superadmin'): ?>
+                        <?php if (!$esYo): ?>
                         <button class="row-btn" type="button" title="Cambiar contraseña" data-bs-toggle="modal" data-bs-target="#modalClave" data-id="<?= (int)$r['id'] ?>" data-nombre="<?= h($r['nombre']) ?>"><i class="fas fa-key"></i></button>
+                        <?php if ($r['rol'] !== 'superadmin'): ?>
                         <button class="row-btn <?= $r['activo'] ? 'row-btn-danger' : '' ?>" type="button" title="<?= $r['activo'] ? 'Desactivar' : 'Activar' ?>"
                             data-bs-toggle="modal" data-bs-target="#modalToggle" data-id="<?= (int)$r['id'] ?>" data-nombre="<?= h($r['nombre']) ?>" data-activo="<?= (int)$r['activo'] ?>">
                             <i class="fas <?= $r['activo'] ? 'fa-user-slash' : 'fa-user-check' ?>"></i></button>
-                        <?php elseif ($esYo): ?>
-                        <a class="btn-stg btn-stg-outline" href="cuenta.php" style="padding:.25rem .6rem;font-size:.8rem">Mi cuenta</a>
+                        <?php endif; ?>
                         <?php else: ?>
-                        <span class="cell-muted" style="font-size:.8rem">Protegido</span>
+                        <a class="btn-stg btn-stg-outline" href="cuenta.php" style="padding:.25rem .6rem;font-size:.8rem">Mi cuenta</a>
                         <?php endif; ?>
                     </div></td>
                 </tr>
@@ -154,10 +157,14 @@ include __DIR__ . '/inc/header.php';
   <div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" data-once autocomplete="off">
     <?= csrf_field() ?><input type="hidden" name="accion" value="password"><input type="hidden" name="id" value="">
     <div class="modal-header"><div><h2 class="modal-title">Cambiar contraseña</h2><p class="modal-sub js-nombre"></p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-    <div class="modal-body"><div class="field" style="margin-bottom:0"><label class="field-label" for="c-pass">Nueva contraseña</label>
-        <div class="pw-row"><input class="form-control" type="password" id="c-pass" name="password" required minlength="10" maxlength="200" autocomplete="new-password">
-        <button class="btn-stg btn-stg-soft" type="button" data-generar="#c-pass"><i class="fas fa-wand-magic-sparkles"></i> Generar</button></div>
-        <p class="mini-note">También desbloquea la cuenta si estaba bloqueada.</p></div></div>
+    <div class="modal-body">
+        <div class="field"><label class="field-label" for="c-pass">Nueva contraseña</label>
+            <div class="pw-row"><input class="form-control" type="password" id="c-pass" name="password" required minlength="10" maxlength="200" autocomplete="new-password">
+            <button class="btn-stg btn-stg-soft" type="button" data-generar="#c-pass"><i class="fas fa-wand-magic-sparkles"></i> Generar</button></div>
+            <p class="mini-note">También desbloquea la cuenta si estaba bloqueada.</p></div>
+        <div class="field" style="margin-bottom:0"><label class="field-label" for="c-actual">Tu contraseña actual (confirmación)</label>
+            <input class="form-control" type="password" id="c-actual" name="password_actual" required autocomplete="current-password" placeholder="Ingresa tu contraseña actual"></div>
+    </div>
     <div class="modal-footer"><button type="button" class="btn-stg btn-stg-outline" data-bs-dismiss="modal">Cancelar</button><button class="btn-stg btn-stg-primary" type="submit">Guardar contraseña</button></div>
   </form></div>
 </div>
