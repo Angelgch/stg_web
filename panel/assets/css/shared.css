@@ -1,0 +1,2345 @@
+/* ==========================================================================
+shared.css — LO GENERAL (lo comparten los 4 roles)
+Sistema de diseño: "Executive Kinetic System" (DESIGN.md)
+--------------------------------------------------------------------------
+Cada bloque lleva un marcador  [SH-xx]  para que, cuando llegue el momento
+de separar, cada sección se corte tal cual a su propio archivo:
+--------------------------------------------------------------------------
+[SH-01] Tokens (colores, tipografía, radios, sombras) → css/core/tokens.css
+[SH-02] Base ............................................ → css/core/base.css
+[SH-03] Layout: cascarón de la app ...................... → css/core/layout.css
+[SH-04] Navegación · Navbar ............................. → css/navigation/navbar.css
+[SH-05] Navegación · Sidebar ............................ → css/navigation/sidebar.css
+[SH-06] Componentes comunes (header, panel, chip, btn) .. → css/components/*.css
+[SH-07] Formularios y switches .......................... → css/components/forms.css
+[SH-08] Página · Perfil ................................. → css/pages/profile.css
+[SH-09] Página · Configuración .......................... → css/pages/configuration.css
+[SH-10] Dropdowns, toast y modo oscuro (ajustes) ........ → css/components/overlays.css
+[SH-11] Accesibilidad ................................... → css/core/a11y.css
+[SH-12] Responsive ...................................... → (cada archivo en su @media)
+[SH-13] Listados: KPIs, filtros, tablas, paginador ...... → css/components/lists.css
+========================================================================== */
+
+/* ==========================================================================
+[SH-01] TOKENS
+Nombres viejos (--teal, --bg, --border...) se conservan para no romper
+el CSS legacy; los nuevos suman matices (tint / text) del DESIGN.md.
+========================================================================== */
+:root {
+    /* Tipografía */
+    --font-sans:
+        "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Marca · Teal (precisión) */
+    --teal: #1cb5a2;
+    --teal-dark: #127d70;
+    --teal-tint: #e8f8f5;
+    --teal-text: #127d70; /* texto de acento sobre fondo claro */
+
+    /* Marca · Naranja solar (progreso) */
+    --orange: #f77603;
+    --orange-dark: #c05800;
+    --orange-tint: #fef3e6;
+    --orange-text: #c05800;
+
+    /* Marca · Frambuesa (alertas / urgencia) */
+    --pink: #e2144c;
+    --pink-dark: #b00c39;
+    --pink-tint: #fde8ee;
+    --pink-text: #b00c39;
+
+    --carbon: #0a0a0c;
+
+    /* Superficies */
+    --bg: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-sidebar: #f1f5f9;
+    --bg-soft: #f1f5f9; /* campos de filtro, botones suaves */
+    --bg-table-header: #f8fafc;
+    --border: #e2e8f0;
+    --border-input: #cbd5e1;
+
+    /* Texto */
+    --text-main: #0a0a0c;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+
+    /* Estructura */
+    --topbar-h: 64px;
+    --sidebar-w: 248px;
+
+    /* Radios (8 base · 16 contenedores · 24 hero) */
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+
+    /* Elevación (niveles 1 · 2 · 3 del DESIGN.md) */
+    --shadow-sm:
+        0 2px 8px -2px rgba(10, 10, 12, 0.04),
+        0 1px 3px 0 rgba(10, 10, 12, 0.02);
+    --shadow-md:
+        0 8px 24px -4px rgba(10, 10, 12, 0.07),
+        0 2px 6px -1px rgba(10, 10, 12, 0.03);
+    --shadow-lg:
+        0 16px 36px -6px rgba(10, 10, 12, 0.1),
+        0 4px 12px -2px rgba(10, 10, 12, 0.04);
+
+    --focus-ring: 0 0 0 3px rgba(28, 181, 162, 0.15);
+}
+
+/* ---- Tema oscuro (el DESIGN.md no lo define: es una derivación coherente) ---- */
+[data-theme="dark"] {
+    --bg: #0f1216;
+    --bg-surface: #171b21;
+    --bg-sidebar: #12161b;
+    --bg-soft: #1f252d;
+    --bg-table-header: #1d222a;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-input: rgba(255, 255, 255, 0.18);
+
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-light: #64748b;
+
+    --teal-tint: rgba(28, 181, 162, 0.14);
+    --teal-text: #55dbc7;
+    --orange-tint: rgba(247, 118, 3, 0.14);
+    --orange-text: #ffb68b;
+    --pink-tint: rgba(226, 20, 76, 0.16);
+    --pink-text: #ffb2b8;
+
+    --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 16px 36px -6px rgba(0, 0, 0, 0.55);
+}
+
+/* ==========================================================================
+[SH-02] BASE
+Todo cuelga de body.app-body → el Login (layout auth) NO se ve afectado.
+========================================================================== */
+* {
+    box-sizing: border-box;
+}
+
+body.app-body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    background: var(--bg);
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+}
+
+body.app-body h1,
+body.app-body h2,
+body.app-body h3,
+body.app-body h4,
+body.app-body h5,
+body.app-body h6 {
+    font-family: var(--font-sans);
+    color: var(--text-main);
+}
+
+/* Cifras alineadas (montos, porcentajes, puntajes) */
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+[SH-03] LAYOUT · CASCARÓN
+topbar (fijo arriba) + sidebar (fijo izquierda) + main-content
+========================================================================== */
+.main-content {
+    margin-top: var(--topbar-h);
+    margin-left: var(--sidebar-w);
+    min-height: calc(100vh - var(--topbar-h));
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Contenedor de página: aprovecha el ancho cerca del sidebar */
+.page-container {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem 1.75rem 2.5rem;
+    flex: 1 0 auto;
+}
+
+/* ==========================================================================
+[SH-04] NAVEGACIÓN · NAVBAR (topbar)
+========================================================================== */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--topbar-h);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    z-index: 1050;
+}
+
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.topbar-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+.topbar-logo {
+    height: 34px;
+    width: auto;
+    object-fit: contain;
+}
+
+/* Botón hamburguesa (solo móvil/tablet, ver SH-12) */
+.btn-menu {
+    display: none;
+}
+
+/* Botones redondos de ícono: tema, notificaciones, menú */
+.topbar-icon-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1rem;
+    cursor: pointer;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
+}
+.topbar-icon-btn:hover {
+    background: var(--bg);
+    color: var(--text-main);
+}
+
+/* Puntito de "hay notificaciones" */
+.topbar-icon-btn .dot {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--pink);
+    border: 2px solid var(--bg-surface);
+}
+
+/* Bloque de usuario: avatar + nombre + rol */
+.user-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-main);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+.user-chip:hover,
+.user-chip[aria-expanded="true"] {
+    background: var(--bg);
+}
+
+.user-chip-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+.user-chip-name {
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+.user-chip-role {
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.user-chip-caret {
+    font-size: 0.625rem;
+    color: var(--text-light);
+}
+
+/* Avatar con iniciales */
+.avatar {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.avatar-xl {
+    width: 96px;
+    height: 96px;
+    font-size: 1.75rem;
+}
+
+/* ==========================================================================
+[SH-05] NAVEGACIÓN · SIDEBAR
+(versión única, sin estado colapsado)
+========================================================================== */
+.sidebar {
+    position: fixed;
+    top: var(--topbar-h);
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    padding: 1.25rem 0.875rem;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 1000;
+    transition: transform 0.25s ease;
+}
+
+.sidebar-section-label {
+    margin: 0 0 0.5rem;
+    padding: 0 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-muted);
+    font: 500 0.875rem/1.25 var(--font-sans);
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
+}
+.sidebar-link i {
+    width: 20px;
+    text-align: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.sidebar-link:hover {
+    background: var(--bg-surface);
+    color: var(--text-main);
+}
+
+/* Ítem activo = píldora teal */
+.sidebar-link.active {
+    background: var(--teal);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 10px -4px rgba(28, 181, 162, 0.55);
+}
+
+.sidebar-divider {
+    height: 1px;
+    margin: 0.875rem 0.75rem;
+    background: var(--border);
+}
+
+/* Pie del sidebar: Cerrar sesión, siempre abajo */
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--border);
+}
+.sidebar-footer form {
+    margin: 0;
+}
+/* .sidebar-link.is-logout:hover { background: var(--pink-tint); color: var(--pink-text); } */
+
+/* Fondo oscuro detrás del sidebar en móvil */
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: var(--topbar-h) 0 0 0;
+    background: rgba(10, 10, 12, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 990;
+}
+/* ==========================================================================
+[SH-05-2] SIDEBAR COLAPSABLE (solo escritorio ≥ 992px)
+Estado: <html data-sidebar="expanded|collapsed"> (lo pone shell.js [JS-02])
+· Expandido: se ve el título largo ("Navegación", "Cuenta y ajustes").
+· Colapsado: se ve el título corto ("Nav", "Cnf") y el texto de los
+enlaces se desvanece (conserva su espacio, los íconos no se mueven).
+========================================================================== */
+
+/* El botón ☰ se ve en TODOS los tamaños */
+.btn-menu {
+    display: inline-flex;
+}
+
+/* Por defecto (expandido y móvil) solo se ve el título largo */
+.label-short {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .sidebar {
+        transition:
+            transform 0.25s ease,
+            width 0.25s ease;
+        overflow-x: hidden;
+    }
+    .main-content {
+        transition: margin-left 0.25s ease;
+    }
+
+    .sidebar-section-label,
+    .sidebar-link,
+    .sidebar-link span {
+        white-space: nowrap;
+    }
+
+    .sidebar-link span {
+        transition: opacity 0.15s ease;
+    }
+
+    /* Ancho del riel colapsado */
+    html[data-sidebar="collapsed"] {
+        --sidebar-w: 4.5rem;
+    }
+
+    /* Enlaces: texto invisible pero ocupando su lugar */
+    html[data-sidebar="collapsed"] .sidebar-link span {
+        opacity: 0;
+    }
+
+    /* Títulos: cambia el largo por el corto, centrado.
+       OJO: aquí NO debe haber ningún "opacity: 0" sobre .sidebar-section-label */
+    html[data-sidebar="collapsed"] .label-full {
+        display: none;
+    }
+    html[data-sidebar="collapsed"] .label-short {
+        display: inline;
+    }
+    html[data-sidebar="collapsed"] .sidebar-section-label {
+        padding: 0;
+        text-align: center;
+    }
+}
+/* ==========================================================================
+[SH-06] COMPONENTES COMUNES
+========================================================================== */
+
+/* ---- Encabezado de página (plano: ícono + título + chip + descripción | acciones) ---- */
+.page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.page-header-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
+    flex: 1 1 420px;
+}
+.page-header-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-md);
+    background: var(--teal-tint);
+    color: var(--teal-text);
+    font-size: 1.15rem;
+}
+.page-header-titlerow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.375rem 0.75rem;
+}
+.page-header-title {
+    margin: 0;
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+.page-header-sub {
+    margin: 0.375rem 0 0;
+    max-width: 46rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* ---- Panel (tarjeta de contenido) ---- */
+.panel {
+    height: 100%;
+    padding: 1.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+.panel.accent-teal {
+    border-top: 3px solid var(--teal);
+}
+.panel.accent-orange {
+    border-top: 3px solid var(--orange);
+}
+.panel-head {
+    margin-bottom: 1.25rem;
+}
+.panel-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.panel-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+/* ---- Chips (píldoras de estado) ---- */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.chip-teal {
+    background: var(--teal-tint);
+    color: var(--teal-text);
+    border-color: rgba(28, 181, 162, 0.2);
+}
+.chip-orange {
+    background: var(--orange-tint);
+    color: var(--orange-text);
+    border-color: rgba(247, 118, 3, 0.2);
+}
+.chip-pink {
+    background: var(--pink-tint);
+    color: var(--pink-text);
+    border-color: rgba(226, 20, 76, 0.2);
+}
+
+/* ---- Botones (prefijo btn-stg para no chocar con Bootstrap ni legacy) ---- */
+.btn-stg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font: 600 0.875rem/1.25 var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.15s,
+        border-color 0.15s,
+        box-shadow 0.15s,
+        transform 0.1s;
+}
+.btn-stg:active {
+    transform: scale(0.98);
+}
+
+.btn-stg-primary {
+    background: var(--teal);
+    color: #fff;
+}
+.btn-stg-primary:hover {
+    background: var(--teal-dark);
+    color: #fff;
+    box-shadow: var(--shadow-md);
+}
+
+.btn-stg-accent {
+    background: var(--orange);
+    color: #fff;
+}
+.btn-stg-accent:hover {
+    background: var(--orange-dark);
+    color: #fff;
+}
+
+.btn-stg-outline {
+    background: var(--bg-surface);
+    border-color: var(--border);
+    color: var(--text-main);
+}
+.btn-stg-outline:hover {
+    border-color: var(--teal);
+    background: var(--teal-tint);
+    color: var(--text-main);
+}
+
+.btn-stg-danger {
+    background: var(--pink);
+    color: #fff;
+}
+.btn-stg-danger:hover {
+    background: var(--pink-dark);
+    color: #fff;
+}
+
+/* ---- Lista de datos (etiqueta / valor) ---- */
+.info-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.info-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8125rem;
+}
+.info-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.info-list-label {
+    color: var(--text-muted);
+}
+.info-list-value {
+    font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+}
+
+/* ---- Alertas (mensajes de éxito / error) ---- */
+.alert-stg {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+.alert-stg i {
+    margin-top: 0.15rem;
+}
+.alert-stg-success {
+    background: var(--teal-tint);
+    color: var(--teal-text);
+    border-color: rgba(28, 181, 162, 0.25);
+}
+.alert-stg-error {
+    background: var(--pink-tint);
+    color: var(--pink-text);
+    border-color: rgba(226, 20, 76, 0.25);
+}
+
+/* ==========================================================================
+[SH-07] FORMULARIOS Y SWITCHES
+Se aplican solo dentro de .main-content (no tocan el Login).
+========================================================================== */
+.field {
+    margin-bottom: 1.125rem;
+}
+.field-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-main);
+}
+.field-hint {
+    margin: 0.375rem 0 0;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.main-content .form-control,
+.main-content .form-select {
+    height: 42px;
+    padding: 0 0.875rem;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    box-shadow: none;
+}
+.main-content .form-select {
+    padding-right: 2.25rem;
+}
+
+.main-content .form-control:focus,
+.main-content .form-select:focus {
+    border-color: var(--teal);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    box-shadow: var(--focus-ring);
+}
+.main-content .form-control:disabled,
+.main-content .form-control[readonly] {
+    background-color: var(--bg);
+    color: var(--text-muted);
+}
+.main-content .form-control::placeholder {
+    color: var(--text-light);
+}
+
+/* ---- Error de validación por campo ---- */
+.field-error {
+    display: block;
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--pink-text);
+}
+.main-content .form-control.is-invalid {
+    border-color: var(--pink);
+    background-image: none;
+    padding-right: 0.875rem;
+}
+.main-content .form-control.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(226, 20, 76, 0.15);
+}
+
+/* ---- Fila de ajuste con switch ---- */
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+}
+.setting-row:first-of-type {
+    padding-top: 0;
+}
+.setting-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.setting-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.setting-desc {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+.switch input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--border-input);
+    transition: background-color 0.2s;
+}
+.switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(10, 10, 12, 0.25);
+    transition: transform 0.2s;
+}
+.switch input:checked + .switch-track {
+    background: var(--teal);
+}
+.switch input:checked + .switch-track::after {
+    transform: translateX(20px);
+}
+.switch input:focus-visible + .switch-track {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+}
+
+/* ---- Tarjetas de opción (radio): ej. elegir tema ---- */
+.option-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+}
+.option-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        border-color 0.15s,
+        background-color 0.15s;
+}
+.option-card input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.option-card i {
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+.option-card:hover {
+    border-color: var(--teal);
+}
+.option-card:has(input:checked) {
+    border-color: var(--teal);
+    background: var(--teal-tint);
+}
+.option-card:has(input:checked) i {
+    color: var(--teal-text);
+}
+.option-card:has(input:focus-visible) {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+[SH-09] PÁGINA · CONFIGURACIÓN
+(usa .option-grid, .setting-row y .switch de SH-07)
+========================================================================== */
+/* .config-stack { display: flex; flex-direction: column; gap: 1.5rem; } */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+.form-actions.is-flush {
+    margin-top: 0;
+} /* cuando ya hay gap del contenedor */
+
+/* ==========================================================================
+[SH-10] DROPDOWNS · TOAST · AJUSTES DE MODO OSCURO
+Bootstrap 5.3 lee data-bs-theme (lo pone shell.js). Aquí solo alineamos
+sus variables con nuestros tokens.
+========================================================================== */
+.dropdown-menu {
+    --bs-dropdown-bg: var(--bg-surface);
+    --bs-dropdown-color: var(--text-main);
+    --bs-dropdown-border-color: var(--border);
+    --bs-dropdown-border-radius: var(--radius-md);
+    --bs-dropdown-link-color: var(--text-main);
+    --bs-dropdown-link-hover-bg: var(--bg);
+    --bs-dropdown-link-hover-color: var(--text-main);
+    --bs-dropdown-link-active-bg: var(--teal-tint);
+    --bs-dropdown-link-active-color: var(--teal-text);
+    --bs-dropdown-divider-bg: var(--border);
+    --bs-dropdown-font-size: 0.8125rem;
+    padding: 0.375rem;
+    box-shadow: var(--shadow-lg);
+    font-family: var(--font-sans);
+    z-index: 1100;
+}
+.dropdown-item {
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+}
+.dropdown-item i {
+    width: 18px;
+    margin-right: 0.5rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+.dropdown-item.is-danger,
+.dropdown-item.is-danger i {
+    color: var(--pink-text);
+}
+
+.dropdown-empty {
+    padding: 1.25rem 1rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    min-width: 260px;
+}
+.dropdown-empty i {
+    display: block;
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    color: var(--text-light);
+}
+
+/* Modales y formularios legacy en oscuro */
+[data-theme="dark"] .modal-content {
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    border-color: var(--border);
+}
+
+/* Aviso flotante (reemplaza al alert() de "en desarrollo") */
+.stg-toast {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    max-width: 340px;
+    padding: 0.75rem 1rem;
+    background: var(--carbon);
+    color: #fff;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+        opacity 0.2s,
+        transform 0.2s;
+    z-index: 3000;
+}
+.stg-toast.show {
+    opacity: 1;
+    transform: none;
+}
+
+/* ==========================================================================
+    [SH-11] ACCESIBILIDAD | Finalizado pero sin uso (por eso esta comentado) , añadir a blade y crear su js para usarlo correctamente
+========================================================================== */
+/* :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; } 
+
+.skip-link {
+    position: absolute; left: -9999px; top: 8px; z-index: 3000;
+    padding: 8px 14px;
+    background: #fff; color: #212529;
+    border-radius: 8px; font-weight: 600;
+}
+.skip-link:focus { left: 8px; }
+
+#a11yWidget .dropdown-item[aria-pressed="true"] { background: rgba(28, 181, 162, .18); font-weight: 700; }
+#a11yWidget .dropdown-item[aria-pressed="true"]::after { content: " ✓"; }
+*/
+
+/* Fuente para dislexia (requiere el <link> de OpenDyslexic en el layout) */
+/*html.a11y-dyslexic body,
+html.a11y-dyslexic input, html.a11y-dyslexic select, html.a11y-dyslexic textarea,
+html.a11y-dyslexic button, html.a11y-dyslexic table {
+    font-family: 'OpenDyslexic', 'OpenDyslexicRegular', sans-serif !important;
+}
+*/
+
+/* Espaciado recomendado por WCAG 1.4.12 */
+/* html.a11y-spacing body { letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.7 !important; } */
+
+/* Alto contraste y escala de grises (combinables). El filtro va en <html> */
+/* html.a11y-contrast  { --a11y-f1: contrast(1.6); }
+html.a11y-grayscale { --a11y-f2: grayscale(1); }
+html.a11y-contrast, html.a11y-grayscale { filter: var(--a11y-f1, ) var(--a11y-f2, ); } */
+
+/* Resaltar enlaces */
+/* html.a11y-links a:not(.btn):not(.btn-icon):not(.sidebar-link) { text-decoration: underline !important; text-underline-offset: 3px; } */
+
+/* Reducir animaciones (por panel o por preferencia del sistema) */
+/* html.a11y-reduce-motion *, html.a11y-reduce-motion *::before, html.a11y-reduce-motion *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+} */
+/* @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+} */
+
+/* ==========================================================================
+[SH-12] RESPONSIVE
+Desktop ≥ 1280 · Tablet 768–1279 · Móvil < 768   (DESIGN.md)
+Bajo 992px el sidebar pasa a cajón lateral (se abre con el botón ☰).
+========================================================================== */
+@media (max-width: 1279.98px) {
+    .page-container {
+        padding: 1.5rem 2rem 2.5rem;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .btn-menu {
+        display: inline-flex;
+    }
+
+    .sidebar {
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-lg);
+    }
+    body.menu-open .sidebar {
+        transform: none;
+    }
+    body.menu-open .sidebar-backdrop {
+        display: block;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .page-container {
+        padding: 1rem 1rem 2rem;
+    }
+    .topbar {
+        padding: 0 0.75rem;
+    }
+    .topbar-logo {
+        height: 28px;
+    }
+    .user-chip-text,
+    .user-chip-caret {
+        display: none;
+    }
+    .page-header {
+        padding: 1rem;
+    }
+    .form-actions .btn-stg {
+        flex: 1;
+    }
+}
+
+/* ==========================================================================
+[SH-13] LISTADOS | OPTIMIZADO
+========================================================================== */
+
+/* ---- Botones extra ---- */
+.btn-stg-soft {
+    background: var(--bg-soft);
+    color: var(--text-main);
+}
+.btn-stg-soft:hover {
+    background: var(--border);
+    color: var(--text-main);
+}
+.btn-stg-sm {
+    padding: 0.4375rem 0.875rem;
+    font-size: 0.8125rem;
+}
+
+/* ---- Pills (píldoras en frase normal; .chip es la versión MAYÚSCULAS) ---- */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.pill i {
+    font-size: 0.7rem;
+}
+.pill-teal {
+    background: var(--teal-tint);
+    color: var(--teal-text);
+    border-color: rgba(28, 181, 162, 0.2);
+}
+.pill-orange {
+    background: var(--orange-tint);
+    color: var(--orange-text);
+    border-color: rgba(247, 118, 3, 0.2);
+}
+.pill-pink {
+    background: var(--pink-tint);
+    color: var(--pink-text);
+    border-color: rgba(226, 20, 76, 0.2);
+}
+.pill-neutral {
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    border-color: var(--border);
+}
+.pill-solid {
+    background: var(--teal-dark);
+    color: #fff;
+}
+.pill-tag {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.6875rem;
+    font-weight: 700;
+}
+.pill-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+/* Puntito de color (empresa, leyenda) → <i class="status-dot" style="--dot:var(--orange)"> */
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--dot, var(--teal));
+}
+
+/* ---- Avatares: variantes de tamaño y color ---- */
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 0.7rem;
+}
+.avatar-md {
+    width: 40px;
+    height: 40px;
+    font-size: 0.85rem;
+}
+.avatar-square {
+    border-radius: var(--radius-md);
+}
+.avatar-soft {
+    background: var(--teal-tint);
+    color: var(--teal-text);
+}
+.avatar-soft-orange {
+    background: var(--orange-tint);
+    color: var(--orange-text);
+}
+.avatar-soft-gray {
+    background: var(--bg-soft);
+    color: var(--text-muted);
+}
+
+/* Persona / entidad en una celda: avatar + nombre + detalle */
+.person {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+.person-name {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+.person-meta {
+    display: block;
+    margin-top: 1px;
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+}
+
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-md);
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+.kpi-icon.teal {
+    background: var(--teal-tint);
+    color: var(--teal-text);
+}
+.kpi-icon.orange {
+    background: var(--orange-tint);
+    color: var(--orange-text);
+}
+.kpi-icon.pink {
+    background: var(--pink-tint);
+    color: var(--pink-text);
+}
+
+/* ---- Barra de búsqueda y filtros ---- */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.875rem 1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+.toolbar .input-icon {
+    flex: 1 1 280px;
+    max-width: 520px;
+}
+.toolbar-end {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Campo con ícono a la izquierda */
+.input-icon {
+    position: relative;
+}
+.input-icon > i {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+.main-content .input-icon .form-control {
+    padding-left: 2.5rem;
+    background-color: var(--bg-soft);
+}
+.main-content .input-icon .form-control:focus {
+    background-color: var(--bg-surface);
+}
+
+/* Select compacto con ícono (filtros de la barra) */
+.toolbar-select {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 42px;
+    padding: 0 0.75rem;
+    background: var(--bg-soft);
+    border-radius: var(--radius-md);
+    color: var(--text-light);
+}
+.toolbar-select select {
+    height: 100%;
+    padding-right: 0.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-main);
+    font: 600 0.8125rem var(--font-sans);
+    cursor: pointer;
+}
+.toolbar-select select option {
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+}
+
+/* Opciones de select en todo el main-content (selects nativos y form-control/form-select) */
+.main-content select option,
+select.form-control option,
+select.form-select option {
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+}
+
+/* ---- Panel de filtros avanzados (Solicitudes) ---- */
+
+.period {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+.period input {
+    border: 0;
+    background: transparent;
+    color: var(--text-main);
+    font: 600 0.8125rem var(--font-sans);
+}
+
+/* ---- Tabla de datos ---- */
+.data-card {
+    overflow: hidden;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+.table-scroll {
+    overflow-x: auto;
+}
+.data-table {
+    width: 100%;
+    min-width: var(--table-min, 960px);
+    border-collapse: collapse;
+}
+.data-table th {
+    padding: 0.875rem 1rem;
+    background: var(--bg-table-header);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: left;
+    white-space: nowrap;
+}
+.data-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8125rem;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.data-table tbody tr:hover {
+    background: var(--bg);
+}
+.data-table .is-center {
+    text-align: center;
+}
+.data-table .is-right {
+    text-align: right;
+}
+.data-table .is-wrap {
+    white-space: normal;
+}
+.cell-id {
+    font-weight: 600;
+    color: var(--text-light);
+}
+.cell-muted {
+    color: var(--text-muted);
+}
+.cell-money {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+.cell-money small {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+.cell-money.is-positive {
+    color: var(--teal-text);
+}
+.mono-tag {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    font:
+        500 0.75rem ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+    letter-spacing: 0.02em;
+}
+.mono-id {
+    font:
+        700 0.75rem ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+    color: var(--teal-text);
+}
+.data-empty {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--text-muted);
+    white-space: normal;
+}
+
+.data-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    padding: 0.875rem 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+.data-footer strong {
+    color: var(--text-main);
+}
+.data-footer-note {
+    padding-left: 1rem;
+    margin-left: 1rem;
+    border-left: 1px solid var(--border);
+}
+
+/* Botones de fila (acciones) */
+.row-actions {
+    display: inline-flex;
+    gap: 0.375rem;
+}
+.row-actions form {
+    margin: 0;
+}
+.row-btn {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
+}
+.row-btn:hover {
+    background: var(--teal);
+    color: #fff;
+}
+.row-btn-danger {
+    background: var(--pink-tint);
+    color: var(--pink-text);
+}
+.row-btn-danger:hover {
+    background: var(--pink);
+    color: #fff;
+}
+
+/* ---- Paginador (visual; en producción usa $items->links()) ---- */
+.pager {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+.pager-btn {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-muted);
+    font: 600 0.75rem var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+}
+.pager-btn:hover {
+    background: var(--bg-soft);
+    color: var(--text-main);
+}
+.pager-btn.is-active {
+    background: var(--teal-dark);
+    color: #fff;
+}
+.pager-btn.is-disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--teal-text);
+    text-decoration: none;
+}
+.link-arrow:hover {
+    color: var(--teal-dark);
+    text-decoration: underline;
+}
+
+@media (max-width: 767.98px) {
+    .page-header-title {
+        font-size: 1.375rem;
+    }
+    .page-header-actions {
+        width: 100%;
+    }
+    .page-header-actions .btn-stg {
+        flex: 1;
+    }
+    .toolbar-end {
+        margin-left: 0;
+        width: 100%;
+    }
+    .toolbar-select {
+        flex: 1;
+    }
+}
+
+/* ==========================================================================
+[SH-14] AJUSTES AL CASCARÓN | OPTIMIZADO
+========================================================================== */
+
+/* Sidebar: etiqueta "Cuenta y ajustes" en lugar de línea divisoria */
+.sidebar-section-label.is-spaced {
+    margin-top: 1.25rem;
+}
+/* Cerrar sesión en frambuesa */
+.sidebar-link.is-logout {
+    color: var(--pink-text);
+}
+.sidebar-link.is-logout:hover {
+    background: var(--pink-tint);
+    color: var(--pink-text);
+}
+
+/* Navbar: botón de tema en forma de píldora con texto */
+.theme-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 36px;
+    padding: 0 0.875rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--text-main);
+    font: 600 0.75rem var(--font-sans);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+.theme-pill:hover {
+    background: var(--border);
+}
+.theme-pill i {
+    color: var(--text-muted);
+}
+
+/* Select de la barra con borde (cuando va sobre el fondo de la página) */
+.toolbar-select.is-bordered {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-stg-block {
+    display: flex;
+    width: 100%;
+}
+
+/* ==========================================================================
+[SH-15] DASHBOARD | OPTIMIZADO
+========================================================================== */
+.stat-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 1.5rem;
+}
+.stat-tile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+.stat-tile-icon {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-md);
+    background: var(--teal-tint);
+    color: var(--teal-text);
+    font-size: 1.2rem;
+}
+.stat-tile-icon.orange {
+    background: var(--orange-tint);
+    color: var(--orange-text);
+}
+.stat-tile-icon.pink {
+    background: var(--pink-tint);
+    color: var(--pink-text);
+}
+.stat-tile-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+.stat-tile-label {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.bars {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+    gap: 0.5rem;
+    align-items: end;
+    margin-top: 1.25rem;
+}
+.bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+.bar-group:hover {
+    background: var(--bg);
+}
+.bar-group[aria-pressed="true"] {
+    background: var(--teal-tint);
+}
+.bar-stack {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+    height: 180px;
+}
+.bar {
+    width: 22px;
+    min-height: 4px;
+    border-radius: 6px 6px 2px 2px;
+    background: var(--c);
+    transition: height 0.4s ease;
+}
+.bar.is-done {
+    --c: var(--teal);
+}
+.bar.is-process {
+    --c: var(--pink);
+}
+.bar.is-pending {
+    --c: var(--orange);
+}
+.bar-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.bar-group[aria-pressed="true"] .bar-label {
+    color: var(--teal-text);
+}
+.chart-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+.chart-foot strong {
+    color: var(--teal-text);
+}
+
+.panel-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding: 1.5rem 1.5rem 1.25rem;
+}
+.panel-head-row .panel-title {
+    font-size: 1.125rem;
+}
+
+/* ==========================================================================
+[SH-16] CONFIGURACIÓN | OPTIMIZADO
+========================================================================== */
+.crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+.crumbs i {
+    font-size: 0.65rem;
+    color: var(--text-light);
+}
+.crumbs strong {
+    color: var(--teal-text);
+    font-weight: 600;
+}
+
+.settings-shell {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    overflow: hidden;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+}
+.settings-nav {
+    padding: 1.5rem 1rem;
+    border-right: 1px solid var(--border);
+}
+.settings-nav-title {
+    margin: 0 0.5rem 1rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.settings-nav hr {
+    margin: 0.75rem 0.25rem;
+    border: 0;
+    border-top: 1px solid var(--border);
+    opacity: 1;
+}
+
+.settings-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.8rem 0.875rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-main);
+    font: 500 0.875rem/1.3 var(--font-sans);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.settings-link[hidden] {
+    display: none;
+}
+.settings-link .lead {
+    width: 20px;
+    text-align: center;
+    color: var(--text-muted);
+}
+.settings-link .chev {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: var(--text-light);
+}
+.settings-link:hover {
+    background: var(--bg);
+}
+.settings-link[aria-selected="true"] {
+    background: var(--teal-tint);
+    color: var(--teal-text);
+    font-weight: 600;
+}
+.settings-link[aria-selected="true"] .lead {
+    color: var(--teal-text);
+}
+
+.settings-panel {
+    min-width: 0;
+}
+.settings-panel[hidden] {
+    display: none;
+}
+.settings-panel-head {
+    padding: 2rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+.settings-panel-head h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+.settings-panel-head p {
+    margin: 0;
+    max-width: 46rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+.settings-body {
+    padding: 1.5rem 2rem 2rem;
+}
+.settings-group + .settings-group {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+}
+.settings-group-title {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.settings-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.settings-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    padding: 1.125rem 2rem;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.settings-list li:last-child .settings-item {
+    border-bottom: 0;
+}
+.settings-item:hover {
+    background: var(--bg);
+    color: inherit;
+}
+.settings-item-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--bg-soft);
+    color: var(--text-muted);
+}
+.settings-item-icon.is-danger {
+    background: var(--pink-tint);
+    color: var(--pink-text);
+}
+.settings-item-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+.settings-item-text {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+.settings-item .chev {
+    margin-left: auto;
+    color: var(--text-light);
+}
+
+.session-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8125rem;
+}
+.session-row:last-child {
+    border-bottom: 0;
+}
+.session-row .settings-item-icon {
+    width: 40px;
+    height: 40px;
+}
+.session-row .push-right {
+    margin-left: auto;
+}
+
+/* ==========================================================================
+[SH-17] PERFIL | OPTIMIZADO
+========================================================================== */
+.profile-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+.profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+.profile-hero .avatar-xl {
+    background: var(--teal-dark);
+    overflow: hidden;
+}
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.profile-hero-info {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+.profile-hero-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.profile-role {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--teal-text);
+}
+.profile-mail {
+    margin: 0.125rem 0 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    word-break: break-word;
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+.section-head > i {
+    font-size: 1.35rem;
+    color: var(--teal-text);
+}
+.section-head h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.section-head p {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+[SH-18] RESPONSIVE DE LOS BLOQUES NUEVOS | OPTIMIZADO
+========================================================================== */
+@media (max-width: 1279.98px) {
+    .stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 991.98px) {
+    /* .dash-grid { grid-template-columns: 1fr; } */
+    .settings-shell {
+        grid-template-columns: 1fr;
+    }
+    .settings-nav {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+}
+@media (max-width: 767.98px) {
+    .stat-grid {
+        grid-template-columns: 1fr;
+    }
+    .mini-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .theme-pill span {
+        display: none;
+    }
+    .theme-pill {
+        padding: 0 0.75rem;
+    }
+    .settings-panel-head,
+    .settings-body,
+    .settings-item {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+    .bar {
+        width: 14px;
+    }
+}
+
+/* ==========================================================================
+[SH-19] COMPONENTES NUEVOS | OPTIMIZADO
+========================================================================== */
+
+/* Botón oscuro (acción de exportar) */
+.btn-stg-ink {
+    background: var(--text-main);
+    color: var(--bg-surface);
+}
+.btn-stg-ink:hover {
+    background: var(--teal-dark);
+    color: #fff;
+}
+
+/* Input con prefijo (S/, US$) */
+.input-prefix {
+    position: relative;
+}
+.input-prefix > span {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+.main-content .input-prefix .form-control {
+    padding-left: 2.5rem;
+}
+
+/* Modales (nivel 4 del DESIGN.md) */
+.modal-content {
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 24px 48px -12px rgba(10, 10, 12, 0.18);
+}
+.modal-header,
+.modal-footer {
+    border-color: var(--border);
+    padding: 1.25rem 1.5rem;
+}
+.modal-body {
+    padding: 1.5rem;
+}
+.modal-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.modal-sub {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+.modal-backdrop.show {
+    --bs-backdrop-bg: #0a0a0c;
+    --bs-backdrop-opacity: 0.4;
+    backdrop-filter: blur(4px);
+}
+.btn-close {
+    box-shadow: none;
+}
+[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(1);
+}
+
+/* Impresión / "Exportar a PDF": solo el contenido */
+@media print {
+    .topbar,
+    .sidebar,
+    .sidebar-backdrop,
+    .page-header-actions,
+    #a11yWidget,
+    .stg-toast,
+    .skip-link {
+        display: none !important;
+    }
+    .main-content {
+        margin: 0 !important;
+    }
+    .page-container {
+        max-width: none;
+        padding: 0;
+    }
+    body.app-body {
+        background: #fff;
+    }
+    .panel,
+    .kpi-card,
+    .data-card {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+}
+
+/* ==========================================================================
+[SH-20] ESCALA DE INTERFAZ PARA PANTALLAS GRANDES | OPTIMIZADO
+--------------------------------------------------------------------------
+Causa: en un monitor de 1920 px a 100 % el mismo CSS se ve más pequeño que en
+una laptop con escala de Windows (125 %). Aquí se agranda TODO el panel de forma
+proporcional, pero SOLO desde 1600 px: en laptops y móviles no cambia nada.
+Para ajustar el tamaño toca únicamente los 3 porcentajes de abajo.
+========================================================================== */
+/* Escala base (~90% para que en laptops con escala de Windows no se vea gigante) */
+html {
+    font-size: 90%;
+}
+
+@media (min-width: 1600px) {
+    :root {
+        --ui-scale: 102%;
+    }
+} /* 1600 – 1899 px */
+@media (min-width: 1900px) {
+    :root {
+        --ui-scale: 108%;
+    }
+} /* 1900 – 2299 px */
+@media (min-width: 2300px) {
+    :root {
+        --ui-scale: 118%;
+    }
+} /* 2300 px o más */
+
+@media (min-width: 1600px) {
+    html {
+        font-size: var(--ui-scale);
+    }
+
+    /* Medidas que estaban en px → rem, para que crezcan junto con el texto */
+    :root {
+        --topbar-h: 4rem;
+        --sidebar-w: 15.5rem;
+    }
+    body.app-body {
+        font-size: 0.875rem;
+    }
+    .page-container {
+        max-width: 100%;
+    }
+
+    .topbar-logo {
+        height: 2.125rem;
+    }
+    .topbar-icon-btn {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+    .theme-pill {
+        height: 2.25rem;
+    }
+    .sidebar-link i {
+        width: 1.25rem;
+    }
+
+    .avatar {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+    .avatar-sm {
+        width: 2rem;
+        height: 2rem;
+    }
+    .avatar-md {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+    .avatar-xl {
+        width: 6rem;
+        height: 6rem;
+    }
+
+    .page-header-icon,
+    .kpi-icon,
+    .settings-item-icon {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+    .stat-tile-icon {
+        width: 3.25rem;
+        height: 3.25rem;
+    }
+    .row-btn {
+        width: 2rem;
+        height: 2rem;
+    }
+    .pager-btn {
+        min-width: 2rem;
+        height: 2rem;
+    }
+
+    .main-content .form-control,
+    .main-content .form-select,
+    .toolbar-select {
+        height: 2.625rem;
+    }
+
+    .switch {
+        width: 2.75rem;
+        height: 1.5rem;
+    }
+    .switch-track::after {
+        top: 0.1875rem;
+        left: 0.1875rem;
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+    .switch input:checked + .switch-track::after {
+        transform: translateX(1.25rem);
+    }
+
+    .dropdown-empty {
+        min-width: 16.25rem;
+    }
+    .stg-toast {
+        max-width: 21.25rem;
+    }
+    .kpi-grid.is-2 {
+        max-width: 51.25rem;
+    }
+    .settings-shell {
+        grid-template-columns: minmax(16.25rem, 21.25rem) minmax(0, 1fr);
+    }
+}
+
+/* ==========================================================================
+[SH-21] AJUSTES VISUALES | OPTIMIZADO
+========================================================================== */
+/* Buscador de la barra de herramientas: ocupa el espacio libre (los selectores y botones
+   se quedan pegados a la derecha) → se ve proporcionado junto a "Todos los estados". */
+.toolbar .input-icon {
+    max-width: none;
+}
+
+/* Columna "Acciones" siempre visible aunque la tabla tenga scroll horizontal.
+   Uso: <table class="data-table sticky-actions"> (la última columna queda fija a la derecha). */
+.data-table.sticky-actions th:last-child,
+.data-table.sticky-actions td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--bg-surface);
+    box-shadow: -10px 0 10px -10px rgba(10, 10, 12, 0.14);
+}
+.data-table.sticky-actions th:last-child {
+    background: var(--bg-table-header);
+}
+.data-table.sticky-actions tbody tr:hover td:last-child {
+    background: var(--bg);
+}
+
+.sidebar-section-label .label-short {
+    display: none;
+}
+@media (min-width: 992px) {
+    body.sidebar-collapsed .sidebar-section-label .label-full {
+        display: none;
+    }
+    body.sidebar-collapsed .sidebar-section-label .label-short {
+        display: inline;
+    }
+}
+
+/* ==========================================================================
+    [SH-22] CONFIGURACIÓN · AJUSTES VISUALES DEL MENÚ IZQUIERDO
+    · Buscador a todo el ancho del menú
+    · Más alto y con aire hacia los ítems ("Tu cuenta", etc.)
+    · Ítems del menú más altos
+========================================================================== */
+
+/* Buscador: ocupa todo el ancho (sin los márgenes laterales de antes) */
+.settings-nav .input-icon {
+    display: block;
+    width: 100%;
+    margin: 0 0 1.25rem;   /* separa el buscador de "Tu cuenta" */
+}
+.main-content .settings-nav .input-icon .form-control {
+    width: 100%;
+    height: 48px;          /* más alto (antes 42px) */
+}
+
+/* Ítems del menú más altos */
+.settings-nav .settings-link {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
